@@ -28,7 +28,7 @@ inputs:
     required: false
     default: testproctor.sarif
   upload-sarif:
-    description: Upload SARIF to GitHub code scanning (requires security-events: write).
+    description: "Upload SARIF to GitHub code scanning (requires security-events: write)."
     required: false
     default: "true"
   fail-on-findings:
