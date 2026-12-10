@@ -1,0 +1,70 @@
+"""Tests for git diff collection."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from testproctor.collect import collect_diff_pairs, is_pytest_file
+
+
+def test_is_pytest_file():
+    assert is_pytest_file("tests/test_foo.py")
+    assert is_pytest_file("foo_test.py")
+    assert not is_pytest_file("tests/conftest.py")
+    assert not is_pytest_file("src/app.py")
+
+
+def _git(cwd: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    _git(tmp_path, "init")
+    _git(tmp_path, "config", "user.email", "test@example.com")
+    _git(tmp_path, "config", "user.name", "Test")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    f = tests / "test_sample.py"
+    f.write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-m", "init")
+    return tmp_path
+
+
+def test_collect_modified_working_tree(repo: Path):
+    target = repo / "tests" / "test_sample.py"
+    target.write_text(
+        "def test_ok():\n    assert True\n\ndef test_new():\n    pass\n",
+        encoding="utf-8",
+    )
+    pairs = collect_diff_pairs(cwd=repo)
+    assert len(pairs) == 1
+    assert pairs[0].path == "tests/test_sample.py"
+    assert pairs[0].before is not None
+    assert "test_new" in (pairs[0].after or "")
+
+
+def test_collect_new_untracked_test(repo: Path):
+    new = repo / "tests" / "test_extra.py"
+    new.write_text("def test_extra():\n    pass\n", encoding="utf-8")
+    pairs = collect_diff_pairs(cwd=repo)
+    paths = {p.path for p in pairs}
+    assert "tests/test_extra.py" in paths
+    pair = next(p for p in pairs if p.path == "tests/test_extra.py")
+    assert pair.before is None
+    assert pair.after is not None
+
+
+def test_collect_unborn_repo(tmp_path: Path):
+    _git(tmp_path, "init")
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_new.py").write_text("def test_new():\n    pass\n", encoding="utf-8")
+    pairs = collect_diff_pairs(cwd=tmp_path)
+    assert len(pairs) == 1
+    assert pairs[0].before is None
+    assert "test_new" in (pairs[0].after or "")
