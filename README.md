@@ -99,7 +99,7 @@ GitHub Action (recommended):
     fetch-depth: 0
 - uses: testproctor/testproctor/integrations/github-action@main
   with:
-    version: "0.0.1"
+    version: "0.1.0"
     base: ${{ github.event.pull_request.base.sha }}
 ```
 
@@ -166,4 +166,4 @@ uv run pytest
 
 ## License
 
-Apache-2.0 (declared in `pyproject.toml`).
+Apache-2.0. See [LICENSE](LICENSE).

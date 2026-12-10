@@ -29,7 +29,7 @@ jobs:
       - name: testproctor
         uses: testproctor/testproctor/integrations/github-action@main
         with:
-          version: "0.0.1"   # pin a PyPI release in production
+          version: "0.1.0"   # pin a PyPI release in production
           base: ${{ github.event.pull_request.base.sha }}
           upload-sarif: true
           fail-on-findings: true
@@ -44,7 +44,7 @@ jobs:
 | Input | Default | Description |
 |-------|---------|-------------|
 | `base` | PR base SHA or `origin/main` | Git ref to diff against |
-| `version` | _(empty → install from action repo)_ | PyPI version, e.g. `0.0.1` |
+| `version` | _(empty → install from action repo)_ | PyPI version, e.g. `0.1.0` |
 | `format` | `sarif` | `text`, `json`, or `sarif` |
 | `report-path` | `testproctor.sarif` | Report file path |
 | `upload-sarif` | `true` | Upload to code scanning |
@@ -55,7 +55,7 @@ jobs:
 ## Without the Action
 
 ```bash
-pip install testproctor==0.0.1
+pip install testproctor==0.1.0
 testproctor check --base origin/main --format sarif > testproctor.sarif
 ```
 

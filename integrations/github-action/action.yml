@@ -15,7 +15,7 @@ inputs:
     default: ""
   version:
     description: >
-      testproctor version to install from PyPI (e.g. 0.0.1).
+      testproctor version to install from PyPI (e.g. 0.1.0).
       Leave empty to install from the action repository checkout (useful for dogfooding).
     required: false
     default: ""
