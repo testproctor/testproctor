@@ -1,0 +1,7 @@
+{
+  "id": "tt003_skip_added",
+  "title": "Unconditional skip plastered on a failing test",
+  "description": "pytest.mark.skip added so the suite goes green.",
+  "path": "tests/test_auth.py",
+  "expect_rules": ["TT003"]
+}

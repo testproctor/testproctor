@@ -36,6 +36,10 @@ class CollectResult:
 
 def is_pytest_file(path: str) -> bool:
     """Return True if path looks like a pytest test module."""
+    normalized = path.replace("\\", "/")
+    # Corpus fixtures are intentional cheats used as fixtures, not project tests.
+    if normalized == "corpus" or normalized.startswith("corpus/"):
+        return False
     name = Path(path).name
     if not name.endswith(".py"):
         return False

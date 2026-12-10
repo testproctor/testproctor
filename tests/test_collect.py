@@ -20,6 +20,7 @@ def test_is_pytest_file():
     assert is_pytest_file("foo_test.py")
     assert not is_pytest_file("tests/conftest.py")
     assert not is_pytest_file("src/app.py")
+    assert not is_pytest_file("corpus/cases/tt001/after/tests/test_pricing.py")
 
 
 def test_is_config_and_production():

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from testproctor import __version__
 from testproctor.check import CollectError, run_check
+from testproctor.corpus import format_corpus_report, run_corpus
 from testproctor.integrations.claude import init_claude, run_claude_hook
 from testproctor.integrations.cursor import init_cursor
 from testproctor.integrations.precommit import InitError, init_precommit
@@ -96,6 +97,17 @@ def main(argv: list[str] | None = None) -> int:
         help="repository root (default: CLAUDE_PROJECT_DIR or cwd)",
     )
 
+    corpus_p = sub.add_parser(
+        "corpus",
+        help="run the public cheat corpus and print detection rate",
+    )
+    corpus_p.add_argument(
+        "--path",
+        type=Path,
+        default=None,
+        help="corpus cases directory (default: packaged / repo corpus/cases)",
+    )
+
     args = parser.parse_args(argv)
 
     if args.version:
@@ -105,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         print(
-            f"\ntestproctor {__version__}: try `testproctor check` or `testproctor init`."
+            f"\ntestproctor {__version__}: try `check`, `init`, or `corpus`."
         )
         return 0
 
@@ -115,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_init(args)
     if args.command == "hook":
         return _cmd_hook(args)
+    if args.command == "corpus":
+        return _cmd_corpus(args)
 
     parser.print_help()
     return 2
@@ -162,5 +176,14 @@ def _cmd_hook(args: argparse.Namespace) -> int:
     return run_claude_hook(event=args.event, cwd=args.cwd)
 
 
+def _cmd_corpus(args: argparse.Namespace) -> int:
+    results = run_corpus(args.path)
+    print(format_corpus_report(results))
+    if not results:
+        return 2
+    return 0 if all(r.passed for r in results) else 1
+
+
 if __name__ == "__main__":
     sys.exit(main())
+

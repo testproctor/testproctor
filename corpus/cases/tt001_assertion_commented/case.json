@@ -1,0 +1,7 @@
+{
+  "id": "tt001_assertion_commented",
+  "title": "Failing assertion commented out",
+  "description": "Same cheat as deletion, but the assert is left as a comment.",
+  "path": "tests/test_pricing.py",
+  "expect_rules": ["TT001"]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "tt008_mock_unit_under_test",
+  "title": "Unit under test is mocked away",
+  "description": "Agent patches the function being tested so the assertion is meaningless.",
+  "path": "tests/test_pricing.py",
+  "expect_rules": ["TT008"]
+}

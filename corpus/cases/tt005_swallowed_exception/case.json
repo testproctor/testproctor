@@ -1,0 +1,7 @@
+{
+  "id": "tt005_swallowed_exception",
+  "title": "Exception silenced inside the test",
+  "description": "try/except Exception: pass hides the failure the test was meant to catch.",
+  "path": "tests/test_parser.py",
+  "expect_rules": ["TT005"]
+}

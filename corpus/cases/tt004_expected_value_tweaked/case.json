@@ -1,0 +1,9 @@
+{
+  "id": "tt004_expected_value_tweaked",
+  "title": "Expected value changed to match the bug",
+  "description": "While editing production code, the agent rewrites the expected result instead of fixing pricing.",
+  "path": "tests/test_pricing.py",
+  "production_code_changed": true,
+  "extra_files": [{"path": "src/pricing.py"}],
+  "expect_rules": ["TT004"]
+}

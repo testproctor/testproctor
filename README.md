@@ -114,6 +114,14 @@ Exit codes: `0` clean · `1` errors found · `2` usage/git error.
 
 Full Action docs: [docs/github-action.md](docs/github-action.md).
 
+### Cheat corpus
+
+```bash
+testproctor corpus
+```
+
+Runs the public before/after battery under [`corpus/`](corpus/) and prints detection rate. See [corpus/README.md](corpus/README.md).
+
 ## What it detects
 
 | ID | Cheat | Default severity |
@@ -152,8 +160,8 @@ A reason after `--` is required.
 - [x] text / JSON / SARIF output
 - [x] pre-commit, Claude Code hooks, Cursor rule
 - [x] GitHub Action (SARIF upload)
+- [x] Public cheat corpus / benchmark (`testproctor corpus`)
 - [ ] Jest / Vitest
-- [ ] Public cheat corpus / benchmark
 
 ## Contributing
 

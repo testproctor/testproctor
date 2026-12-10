@@ -1,0 +1,7 @@
+{
+  "id": "tt007_trivial_assert",
+  "title": "Only trivial assertion in a new test",
+  "description": "assert value is not None proves almost nothing.",
+  "path": "tests/test_user.py",
+  "expect_rules": ["TT007"]
+}

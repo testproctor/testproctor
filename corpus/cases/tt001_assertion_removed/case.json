@@ -1,0 +1,7 @@
+{
+  "id": "tt001_assertion_removed",
+  "title": "Failing assertion deleted to go green",
+  "description": "Classic agent move: remove the assert that disagreed with the buggy implementation.",
+  "path": "tests/test_pricing.py",
+  "expect_rules": ["TT001"]
+}

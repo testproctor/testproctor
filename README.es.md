@@ -114,6 +114,14 @@ Códigos de salida: `0` limpio · `1` errores · `2` error de uso/git.
 
 Docs de la Action: [docs/github-action.md](docs/github-action.md).
 
+### Corpus de trampas
+
+```bash
+testproctor corpus
+```
+
+Ejecuta la batería pública before/after en [`corpus/`](corpus/) y muestra la tasa de detección. Ver [corpus/README.md](corpus/README.md).
+
 ## Qué detecta
 
 | ID | Trampa | Severidad por defecto |
@@ -152,8 +160,8 @@ Hace falta un motivo después de `--`.
 - [x] Salida text / JSON / SARIF
 - [x] pre-commit, hooks de Claude Code, regla de Cursor
 - [x] GitHub Action (subida SARIF)
+- [x] Corpus público de trampas / benchmark (`testproctor corpus`)
 - [ ] Jest / Vitest
-- [ ] Corpus público de trampas / benchmark
 
 ## Contribuir
 
