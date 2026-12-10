@@ -4,6 +4,7 @@
 <img alt="PyPI" src="https://img.shields.io/pypi/v/testproctor">
 <img alt="Python" src="https://img.shields.io/pypi/pyversions/testproctor">
 <img alt="License" src="https://img.shields.io/pypi/l/testproctor">
+<img alt="CI" src="https://github.com/testproctor/testproctor/actions/workflows/ci.yml/badge.svg">
 </div>
 
 <p align="center">
@@ -90,12 +91,28 @@ Detalle: [docs/agents.md](docs/agents.md).
 
 ### CI (pipelines de equipo)
 
+GitHub Action (recomendado):
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: testproctor/testproctor/integrations/github-action@main
+  with:
+    version: "0.0.1"
+    base: ${{ github.event.pull_request.base.sha }}
+```
+
+O CLI directo:
+
 ```bash
 testproctor check --base main --format sarif > testproctor.sarif
 # también: --format json | text
 ```
 
 Códigos de salida: `0` limpio · `1` errores · `2` error de uso/git.
+
+Docs de la Action: [docs/github-action.md](docs/github-action.md).
 
 ## Qué detecta
 
@@ -134,7 +151,7 @@ Hace falta un motivo después de `--`.
 - [x] Reglas pytest TT001–TT009
 - [x] Salida text / JSON / SARIF
 - [x] pre-commit, hooks de Claude Code, regla de Cursor
-- [ ] GitHub Action
+- [x] GitHub Action (subida SARIF)
 - [ ] Jest / Vitest
 - [ ] Corpus público de trampas / benchmark
 
