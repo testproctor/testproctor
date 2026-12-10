@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from testproctor.model import Assertion, Finding, TestFile
+from testproctor.model import Assertion, Finding, RuleContext, TestFile
 from testproctor.parsers.python import index_tests
 from testproctor.rules.base import Rule
 
@@ -11,7 +11,12 @@ class TT001(Rule):
     id = "TT001"
     severity = "error"
 
-    def check(self, before: TestFile, after: TestFile) -> list[Finding]:
+    def check(
+        self,
+        before: TestFile,
+        after: TestFile,
+        ctx: RuleContext | None = None,
+    ) -> list[Finding]:
         findings: list[Finding] = []
         before_map = index_tests(before.tests)
         after_map = index_tests(after.tests)

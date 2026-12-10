@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from testproctor.model import Finding, TestFile
+from testproctor.model import Finding, RuleContext, TestFile
 
 
 class Rule(ABC):
@@ -14,5 +14,10 @@ class Rule(ABC):
     severity: str = "error"
 
     @abstractmethod
-    def check(self, before: TestFile, after: TestFile) -> list[Finding]:
+    def check(
+        self,
+        before: TestFile,
+        after: TestFile,
+        ctx: RuleContext | None = None,
+    ) -> list[Finding]:
         """Compare before vs after and return findings."""

@@ -7,7 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from testproctor.collect import collect_diff_pairs, is_pytest_file
+from testproctor.collect import (
+    collect_diff_pairs,
+    is_config_file,
+    is_production_path,
+    is_pytest_file,
+)
 
 
 def test_is_pytest_file():
@@ -15,6 +20,15 @@ def test_is_pytest_file():
     assert is_pytest_file("foo_test.py")
     assert not is_pytest_file("tests/conftest.py")
     assert not is_pytest_file("src/app.py")
+
+
+def test_is_config_and_production():
+    assert is_config_file("pyproject.toml")
+    assert is_config_file(".github/workflows/ci.yml")
+    assert is_config_file("tests/conftest.py")
+    assert is_production_path("src/app.py")
+    assert not is_production_path("tests/test_app.py")
+    assert not is_production_path("pyproject.toml")
 
 
 def _git(cwd: Path, *args: str) -> None:

@@ -8,7 +8,10 @@ from pathlib import Path
 
 from testproctor import __version__
 from testproctor.check import CollectError, run_check
-from testproctor.report.text import exit_code, format_text
+from testproctor.integrations.claude import init_claude, run_claude_hook
+from testproctor.integrations.cursor import init_cursor
+from testproctor.integrations.precommit import InitError, init_precommit
+from testproctor.report import exit_code, format_report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     check_p.add_argument(
         "--format",
-        choices=("text",),
+        choices=("text", "json", "sarif"),
         default="text",
         dest="fmt",
         help="output format (default: text)",
@@ -44,6 +47,55 @@ def main(argv: list[str] | None = None) -> int:
         help="repository root (default: current directory)",
     )
 
+    init_p = sub.add_parser(
+        "init",
+        help="install integrations (pre-commit, Claude Code, Cursor)",
+    )
+    init_p.add_argument(
+        "--cwd",
+        type=Path,
+        default=None,
+        help="repository root (default: current directory)",
+    )
+    init_p.add_argument(
+        "--force",
+        action="store_true",
+        help="replace existing managed integration files",
+    )
+    init_p.add_argument(
+        "--pre-commit",
+        action="store_true",
+        help="install git pre-commit hook only",
+    )
+    init_p.add_argument(
+        "--claude",
+        action="store_true",
+        help="install Claude Code hooks only",
+    )
+    init_p.add_argument(
+        "--cursor",
+        action="store_true",
+        help="install Cursor rule only",
+    )
+
+    hook_p = sub.add_parser(
+        "hook",
+        help="agent hook entrypoints (usually called by Claude Code, not by hand)",
+    )
+    hook_sub = hook_p.add_subparsers(dest="hook_target")
+    claude_hook = hook_sub.add_parser("claude", help="Claude Code PostToolUse/Stop handler")
+    claude_hook.add_argument(
+        "--event",
+        default=None,
+        help="override hook event name (e.g. stop, PostToolUse)",
+    )
+    claude_hook.add_argument(
+        "--cwd",
+        type=Path,
+        default=None,
+        help="repository root (default: CLAUDE_PROJECT_DIR or cwd)",
+    )
+
     args = parser.parse_args(argv)
 
     if args.version:
@@ -53,12 +105,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         print(
-            f"\ntestproctor {__version__}: use `testproctor check` to analyze a diff."
+            f"\ntestproctor {__version__}: try `testproctor check` or `testproctor init`."
         )
         return 0
 
     if args.command == "check":
         return _cmd_check(args)
+    if args.command == "init":
+        return _cmd_init(args)
+    if args.command == "hook":
+        return _cmd_hook(args)
 
     parser.print_help()
     return 2
@@ -71,8 +127,39 @@ def _cmd_check(args: argparse.Namespace) -> int:
         print(f"testproctor: {exc}", file=sys.stderr)
         return 2
 
-    print(format_text(result))
+    print(format_report(result, args.fmt))
     return exit_code(result)
+
+
+def _cmd_init(args: argparse.Namespace) -> int:
+    selected = args.pre_commit or args.claude or args.cursor
+    do_pre = args.pre_commit or not selected
+    do_claude = args.claude or not selected
+    do_cursor = args.cursor or not selected
+
+    try:
+        if do_pre:
+            hook = init_precommit(args.cwd, force=args.force)
+            print(f"Installed pre-commit hook: {hook}")
+        if do_claude:
+            settings = init_claude(args.cwd, force=args.force)
+            print(f"Installed Claude Code hooks: {settings}")
+        if do_cursor:
+            rule = init_cursor(args.cwd, force=args.force)
+            print(f"Installed Cursor rule: {rule}")
+    except InitError as exc:
+        print(f"testproctor: {exc}", file=sys.stderr)
+        return 2
+
+    print("Done. Agents/hooks will surface TT0xx findings so they can be fixed.")
+    return 0
+
+
+def _cmd_hook(args: argparse.Namespace) -> int:
+    if args.hook_target != "claude":
+        print("testproctor: use `testproctor hook claude`", file=sys.stderr)
+        return 2
+    return run_claude_hook(event=args.event, cwd=args.cwd)
 
 
 if __name__ == "__main__":

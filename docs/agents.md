@@ -1,0 +1,65 @@
+# Agent integrations
+
+testproctor is meant to run **inside the agent loop**, not only at commit/CI time.
+When the agent weakens a test to get a green suite, the hook feeds the finding
+back so it can fix the real bug instead.
+
+## One-shot setup
+
+```bash
+pip install testproctor   # or: uvx testproctor
+testproctor init          # pre-commit + Claude Code + Cursor
+```
+
+Or pick targets:
+
+```bash
+testproctor init --claude
+testproctor init --cursor
+testproctor init --pre-commit
+```
+
+## Claude Code (native hook)
+
+`init --claude` writes `.claude/settings.json` with:
+
+- **PostToolUse** on `Edit|Write` → runs `testproctor hook claude`
+- **Stop** → same check before the agent ends the turn
+
+If there are **errors**, the hook returns `decision: "block"` plus the TT0xx
+report. Claude Code shows that reason to the model so it can undo the cheat.
+
+Requires `testproctor` on PATH (or use `uv run` by editing the command in
+settings).
+
+Manual check:
+
+```bash
+echo '{"hook_event_name":"PostToolUse","tool_input":{"file_path":"tests/test_x.py"}}' \
+  | testproctor hook claude
+```
+
+## Cursor (project rule)
+
+`init --cursor` writes `.cursor/rules/testproctor.mdc` so Cursor is instructed to
+run `testproctor check` after editing tests and to fix findings instead of
+silencing them.
+
+Cursor has no PostToolUse equivalent today; the rule is advisory. Pair it with
+the git pre-commit hook for hard blocking.
+
+## Codex / other agents
+
+Add to your agent instructions (AGENTS.md, etc.):
+
+> After editing tests, run `testproctor check`. If it reports TT0xx errors, fix
+> the implementation or restore real assertions — do not skip, delete asserts,
+> or weaken CI.
+
+## Allowing intentional exceptions
+
+```python
+assert new_value == 0  # testproctor: allow TT004 -- pricing rule changed in JIRA-123
+```
+
+A reason after `--` is required; without it the allow is ignored and TT000 fires.

@@ -15,6 +15,8 @@ class Assertion:
     kind: str  # "assert" | "raises" | "warns" | "other"
     line: int
     text: str
+    expected: str | None = None  # RHS / expected side when comparable
+    trivial: bool = False
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,23 @@ class SkipMarker:
 
 
 @dataclass(frozen=True)
+class ExceptionHandler:
+    """A try/except that may swallow errors inside a test."""
+
+    line: int
+    silenced: bool  # body is pass / ellipsis / bare return
+    catches_broad: bool  # Exception or BaseException or bare except
+
+
+@dataclass(frozen=True)
+class MockTarget:
+    """A mock/patch of some target string (module path or name)."""
+
+    line: int
+    target: str
+
+
+@dataclass(frozen=True)
 class TestCase:
     """One test function or method."""
 
@@ -35,6 +54,9 @@ class TestCase:
     line: int
     assertions: tuple[Assertion, ...] = ()
     skips: tuple[SkipMarker, ...] = ()
+    exception_handlers: tuple[ExceptionHandler, ...] = ()
+    mocks: tuple[MockTarget, ...] = ()
+    imported_modules: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -44,6 +66,7 @@ class TestFile:
     path: str
     tests: tuple[TestCase, ...] = ()
     source: str = ""
+    imported_modules: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -53,6 +76,14 @@ class DiffPair:
     path: str
     before: str | None  # None if file is new
     after: str | None  # None if file was deleted
+
+
+@dataclass(frozen=True)
+class RuleContext:
+    """Cross-file context for rules that need the whole diff."""
+
+    production_code_changed: bool = False
+    changed_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

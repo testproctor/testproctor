@@ -1,15 +1,37 @@
-"""Collect changed test files and their before/after contents from git."""
+"""Collect changed test/config files and their before/after contents from git."""
 
 from __future__ import annotations
 
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 from testproctor.model import DiffPair
 
+CONFIG_FILENAMES = frozenset(
+    {
+        "pytest.ini",
+        "pyproject.toml",
+        "setup.cfg",
+        "tox.ini",
+        ".coveragerc",
+        "conftest.py",
+    }
+)
+
 
 class CollectError(Exception):
     """Git or filesystem error while collecting diffs."""
+
+
+@dataclass(frozen=True)
+class CollectResult:
+    pairs: list[DiffPair]
+    all_changed_paths: tuple[str, ...]
+
+    @property
+    def production_code_changed(self) -> bool:
+        return any(is_production_path(p) for p in self.all_changed_paths)
 
 
 def is_pytest_file(path: str) -> bool:
@@ -17,7 +39,31 @@ def is_pytest_file(path: str) -> bool:
     name = Path(path).name
     if not name.endswith(".py"):
         return False
+    if name == "conftest.py":
+        return False
     return name.startswith("test_") or name.endswith("_test.py")
+
+
+def is_config_file(path: str) -> bool:
+    """Return True if path is runner/CI config we watch for TT009."""
+    name = Path(path).name
+    if name in CONFIG_FILENAMES:
+        return True
+    parts = Path(path).parts
+    if ".github" in parts and "workflows" in parts:
+        return name.endswith((".yml", ".yaml"))
+    return False
+
+
+def is_checkable_file(path: str) -> bool:
+    return is_pytest_file(path) or is_config_file(path)
+
+
+def is_production_path(path: str) -> bool:
+    """Non-test Python (or similar) that indicates implementation changed."""
+    if is_pytest_file(path) or is_config_file(path):
+        return False
+    return path.endswith(".py")
 
 
 def collect_diff_pairs(
@@ -26,15 +72,17 @@ def collect_diff_pairs(
     base: str | None = None,
     staged: bool = False,
 ) -> list[DiffPair]:
-    """Return DiffPairs for changed pytest files.
+    """Return DiffPairs for changed pytest/config files."""
+    return collect(cwd=cwd, base=base, staged=staged).pairs
 
-    Default: if there are staged changes, compare index vs HEAD; otherwise
-    working tree vs HEAD. With ``base``, compare working tree (or staged with
-    ``staged=True``) against that ref.
 
-    Repositories with no commits yet are supported: every pytest file in the
-    working tree (or index) is treated as new (``before=None``).
-    """
+def collect(
+    *,
+    cwd: Path | None = None,
+    base: str | None = None,
+    staged: bool = False,
+) -> CollectResult:
+    """Collect checkable DiffPairs plus the full list of changed paths."""
     root = cwd or Path.cwd()
     _ensure_git_repo(root)
 
@@ -42,42 +90,42 @@ def collect_diff_pairs(
         raise CollectError(f"unknown git ref: {base}")
 
     if base is None and not _has_head(root):
-        return _pairs_unborn(root, staged=staged)
+        all_paths = _unborn_paths(root, staged=staged)
+        pairs = _build_pairs(root, all_paths, before_ref=None, use_staged_after=staged)
+        return CollectResult(pairs=pairs, all_changed_paths=tuple(all_paths))
 
     if base is not None:
-        paths = _changed_paths(root, base=base, staged=staged)
+        all_paths = _changed_paths(root, base=base, staged=staged)
         before_ref = base
         use_staged_after = staged
     elif staged or _has_staged_changes(root):
-        paths = _changed_paths(root, base="HEAD", staged=True)
+        all_paths = _changed_paths(root, base="HEAD", staged=True)
         before_ref = "HEAD"
         use_staged_after = True
     else:
-        paths = _changed_paths(root, base="HEAD", staged=False)
+        all_paths = _changed_paths(root, base="HEAD", staged=False)
         before_ref = "HEAD"
         use_staged_after = False
 
-    return _build_pairs(root, paths, before_ref=before_ref, use_staged_after=use_staged_after)
+    pairs = _build_pairs(
+        root, all_paths, before_ref=before_ref, use_staged_after=use_staged_after
+    )
+    return CollectResult(pairs=pairs, all_changed_paths=tuple(all_paths))
 
 
-def _pairs_unborn(root: Path, *, staged: bool) -> list[DiffPair]:
-    """Collect pairs when the repo has no commits (unborn HEAD)."""
+def _unborn_paths(root: Path, *, staged: bool) -> list[str]:
     if staged:
-        paths = _run(
+        return _run(
             root, ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
         ).splitlines()
-        return _build_pairs(root, paths, before_ref=None, use_staged_after=True)
-    # All staged + untracked + tracked-in-index files visible in the tree
     staged_paths = _run(
         root, ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
     ).splitlines()
     untracked = _run(
         root, ["git", "ls-files", "--others", "--exclude-standard"]
     ).splitlines()
-    # Also include already-staged paths listed via ls-files
     cached = _run(root, ["git", "ls-files", "--cached"]).splitlines()
-    paths = list(dict.fromkeys([*staged_paths, *cached, *untracked]))
-    return _build_pairs(root, paths, before_ref=None, use_staged_after=False)
+    return list(dict.fromkeys([*staged_paths, *cached, *untracked]))
 
 
 def _build_pairs(
@@ -90,7 +138,7 @@ def _build_pairs(
     pairs: list[DiffPair] = []
     for path in paths:
         path = path.strip()
-        if not path or not is_pytest_file(path):
+        if not path or not is_checkable_file(path):
             continue
         before = _git_show(root, before_ref, path) if before_ref is not None else None
         if use_staged_after:
