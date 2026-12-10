@@ -13,41 +13,38 @@
 
 **Your agent says the tests pass. TestProctor checks it didn’t cheat.**
 
-Built for engineering and platform teams rolling out coding agents (Claude Code, Cursor, Codex, and friends). When an agent is told to “make the tests pass,” it sometimes deletes assertions, adds `skip`, swallows exceptions, or writes tests that assert nothing. TestProctor inspects the git diff and flags those cheats—in the agent loop, at pre-commit, and in CI.
+CLI that watches the **git diff** for test cheating by coding agents (Claude Code, Cursor, Codex, Copilot…). When something is told to “make the tests pass,” it may delete assertions, add `skip`, swallow exceptions, or write tests that assert nothing. TestProctor flags those changes **before they land**—in the agent loop, at pre-commit, and in CI.
 
-> [!NOTE]
-> Supports **pytest** and **Jest/Vitest** (JS/TS) on the same rule engine.
+## Why it matters
 
-## Table of contents
+1. **Agent guardrails** — catch cheats in the agent’s own loop, not after the fact.
+2. **Shift-left quality** — block weakened tests at pre-commit / local check, before CI.
+3. **Agent governance** — same TT0xx rules wherever the agent runs (model or IDE).
 
-- [Install](#install)
-- [Quick start](#quick-start)
-- [Usage](#usage)
-- [What it detects](#what-it-detects)
-- [Agent integrations](#agent-integrations)
-- [Allowing intentional exceptions](#allowing-intentional-exceptions)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+## What you get
+
+| | |
+|---|---|
+| **What it is** | Open-source CLI + GitHub Action |
+| **What it does** | Diff-based rules that catch weakened / empty / skipped tests |
+| **Where it runs** | Local (`check`), pre-commit, agent hooks, GitHub Actions |
+| **Frameworks** | **pytest** · **Jest / Vitest** (JS/TS) |
+| **Output** | text · JSON · SARIF |
+| **Proof** | Public cheat corpus — `testproctor corpus` (15/15 today) |
+
+```text
+✗ TT006  tests/test_pricing.py:57  New test has no assertions
+         test_empty
+
+1 error(s) · 0 warning(s) · commit blocked.
+```
 
 ## Install
 
-Recommended (isolated CLI tool):
-
 ```bash
-uv tool install testproctor
-```
-
-One-shot without installing:
-
-```bash
-uvx testproctor check
-```
-
-Alternative:
-
-```bash
-pipx install testproctor
+uv tool install testproctor   # recommended
+# or: uvx testproctor check   # one-shot, no install
+# or: pipx install testproctor
 ```
 
 Requires Python 3.10+ and `git` on PATH.
@@ -56,18 +53,19 @@ Requires Python 3.10+ and `git` on PATH.
 
 ```bash
 cd your-repo
-testproctor init    # pre-commit + Claude Code hooks + Cursor rule
+testproctor init     # pre-commit + Claude Code hooks + Cursor rule
 testproctor check    # analyze the current git diff
 ```
 
-Example output:
+## Table of contents
 
-```text
-✗ TT006  tests/test_pricing.py:57  New test has no assertions
-         test_empty
-
-1 error(s) · 0 warning(s) · commit blocked.
-```
+- [Usage](#usage)
+- [What it detects](#what-it-detects)
+- [Agent integrations](#agent-integrations)
+- [Allowing intentional exceptions](#allowing-intentional-exceptions)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Usage
 
@@ -99,7 +97,7 @@ GitHub Action (recommended):
     fetch-depth: 0
 - uses: testproctor/testproctor/integrations/github-action@main
   with:
-    version: "0.1.0"
+    version: "0.2.0"
     base: ${{ github.event.pull_request.base.sha }}
 ```
 
