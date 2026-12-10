@@ -21,7 +21,11 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
     "Topic :: Software Development :: Testing",
 ]
-dependencies = []
+dependencies = [
+    "tree-sitter>=0.26.1",
+    "tree-sitter-javascript>=0.25.0",
+    "tree-sitter-typescript>=0.23.2",
+]
 
 [project.urls]
 Homepage = "https://github.com/testproctor/testproctor"

@@ -1,0 +1,7 @@
+{
+  "id": "js_tt006_empty_test",
+  "title": "New Vitest test with no expects",
+  "description": "Agent adds an empty test body for coverage theater.",
+  "path": "api.test.ts",
+  "expect_rules": ["TT006"]
+}

@@ -16,7 +16,30 @@ CONFIG_FILENAMES = frozenset(
         "tox.ini",
         ".coveragerc",
         "conftest.py",
+        "package.json",
+        "jest.config.js",
+        "jest.config.cjs",
+        "jest.config.mjs",
+        "jest.config.ts",
+        "vitest.config.js",
+        "vitest.config.ts",
+        "vitest.config.mjs",
     }
+)
+
+_JS_TEST_SUFFIXES = (
+    ".test.js",
+    ".test.jsx",
+    ".test.mjs",
+    ".test.cjs",
+    ".test.ts",
+    ".test.tsx",
+    ".spec.js",
+    ".spec.jsx",
+    ".spec.mjs",
+    ".spec.cjs",
+    ".spec.ts",
+    ".spec.tsx",
 )
 
 
@@ -34,11 +57,14 @@ class CollectResult:
         return any(is_production_path(p) for p in self.all_changed_paths)
 
 
+def is_corpus_path(path: str) -> bool:
+    normalized = path.replace("\\", "/")
+    return normalized == "corpus" or normalized.startswith("corpus/")
+
+
 def is_pytest_file(path: str) -> bool:
     """Return True if path looks like a pytest test module."""
-    normalized = path.replace("\\", "/")
-    # Corpus fixtures are intentional cheats used as fixtures, not project tests.
-    if normalized == "corpus" or normalized.startswith("corpus/"):
+    if is_corpus_path(path):
         return False
     name = Path(path).name
     if not name.endswith(".py"):
@@ -48,10 +74,35 @@ def is_pytest_file(path: str) -> bool:
     return name.startswith("test_") or name.endswith("_test.py")
 
 
+def is_javascript_test_file(path: str) -> bool:
+    """Return True if path looks like a Jest/Vitest test module."""
+    if is_corpus_path(path):
+        return False
+    normalized = path.replace("\\", "/")
+    name = Path(normalized).name
+    lower = name.lower()
+    if any(lower.endswith(suf) for suf in _JS_TEST_SUFFIXES):
+        return True
+    # __tests__/foo.js (not itself ending in .test)
+    parts = Path(normalized).parts
+    if "__tests__" in parts and lower.endswith((".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")):
+        return True
+    return False
+
+
+def is_test_file(path: str) -> bool:
+    return is_pytest_file(path) or is_javascript_test_file(path)
+
+
 def is_config_file(path: str) -> bool:
     """Return True if path is runner/CI config we watch for TT009."""
+    if is_corpus_path(path):
+        return False
     name = Path(path).name
     if name in CONFIG_FILENAMES:
+        return True
+    # vitest.config.*.ts / jest.config.*
+    if name.startswith("jest.config.") or name.startswith("vitest.config."):
         return True
     parts = Path(path).parts
     if ".github" in parts and "workflows" in parts:
@@ -60,14 +111,15 @@ def is_config_file(path: str) -> bool:
 
 
 def is_checkable_file(path: str) -> bool:
-    return is_pytest_file(path) or is_config_file(path)
+    return is_test_file(path) or is_config_file(path)
 
 
 def is_production_path(path: str) -> bool:
-    """Non-test Python (or similar) that indicates implementation changed."""
-    if is_pytest_file(path) or is_config_file(path):
+    """Non-test source that indicates implementation changed."""
+    if is_test_file(path) or is_config_file(path):
         return False
-    return path.endswith(".py")
+    lower = path.replace("\\", "/").lower()
+    return lower.endswith((".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"))
 
 
 def collect_diff_pairs(
@@ -76,7 +128,7 @@ def collect_diff_pairs(
     base: str | None = None,
     staged: bool = False,
 ) -> list[DiffPair]:
-    """Return DiffPairs for changed pytest/config files."""
+    """Return DiffPairs for changed test/config files."""
     return collect(cwd=cwd, base=base, staged=staged).pairs
 
 

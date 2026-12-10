@@ -16,7 +16,7 @@
 Built for engineering and platform teams rolling out coding agents (Claude Code, Cursor, Codex, and friends). When an agent is told to “make the tests pass,” it sometimes deletes assertions, adds `skip`, swallows exceptions, or writes tests that assert nothing. TestProctor inspects the git diff and flags those cheats—in the agent loop, at pre-commit, and in CI.
 
 > [!NOTE]
-> Current release focuses on **pytest**. Jest/Vitest support is on the roadmap.
+> Supports **pytest** and **Jest/Vitest** (JS/TS) on the same rule engine.
 
 ## Table of contents
 
@@ -161,7 +161,7 @@ A reason after `--` is required.
 - [x] pre-commit, Claude Code hooks, Cursor rule
 - [x] GitHub Action (SARIF upload)
 - [x] Public cheat corpus / benchmark (`testproctor corpus`)
-- [ ] Jest / Vitest
+- [x] Jest / Vitest (JS/TS via tree-sitter)
 
 ## Contributing
 

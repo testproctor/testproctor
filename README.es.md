@@ -16,7 +16,7 @@
 Pensado para equipos de ingeniería y platform que están desplegando agentes de programación (Claude Code, Cursor, Codex y similares). Cuando a un agente se le pide “que pasen los tests”, a veces borra aserciones, añade `skip`, traga excepciones o escribe tests que no prueban nada. TestProctor inspecciona el diff de git y marca esas trampas: en el bucle del agente, en pre-commit y en CI.
 
 > [!NOTE]
-> La versión actual se centra en **pytest**. Jest/Vitest está en el roadmap.
+> Soporta **pytest** y **Jest/Vitest** (JS/TS) sobre el mismo motor de reglas.
 
 ## Tabla de contenidos
 
@@ -161,7 +161,7 @@ Hace falta un motivo después de `--`.
 - [x] pre-commit, hooks de Claude Code, regla de Cursor
 - [x] GitHub Action (subida SARIF)
 - [x] Corpus público de trampas / benchmark (`testproctor corpus`)
-- [ ] Jest / Vitest
+- [x] Jest / Vitest (JS/TS vía tree-sitter)
 
 ## Contribuir
 

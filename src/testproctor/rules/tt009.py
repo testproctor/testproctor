@@ -13,6 +13,10 @@ _FAIL_UNDER = re.compile(
     r"(?:fail_under|cov-fail-under|--cov-fail-under)\s*[=:]?\s*(\d+(?:\.\d+)?)",
     re.IGNORECASE,
 )
+# Jest/Vitest package.json / config: "lines": 90
+_JS_COV = re.compile(
+    r'["\'](?:lines|statements|branches|functions)["\']\s*:\s*(\d+(?:\.\d+)?)',
+)
 _CONTINUE_ON_ERROR = re.compile(
     r"continue-on-error\s*:\s*(true|yes)",
     re.IGNORECASE,
@@ -116,6 +120,7 @@ class TT009(Rule):
 
 def _max_fail_under(source: str) -> float | None:
     values = [float(m.group(1)) for m in _FAIL_UNDER.finditer(source)]
+    values.extend(float(m.group(1)) for m in _JS_COV.finditer(source))
     return max(values) if values else None
 
 

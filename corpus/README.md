@@ -3,6 +3,8 @@
 Public battery of before/after diffs that coding agents commonly produce when told
 to “make the tests pass.” Each case declares which TT0xx rules must fire.
 
+Includes **pytest** and **Jest/Vitest** (JS/TS) seeds.
+
 ## Run
 
 ```bash

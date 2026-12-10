@@ -10,6 +10,7 @@ import pytest
 from testproctor.collect import (
     collect_diff_pairs,
     is_config_file,
+    is_javascript_test_file,
     is_production_path,
     is_pytest_file,
 )
@@ -27,9 +28,20 @@ def test_is_config_and_production():
     assert is_config_file("pyproject.toml")
     assert is_config_file(".github/workflows/ci.yml")
     assert is_config_file("tests/conftest.py")
+    assert is_config_file("package.json")
+    assert is_config_file("vitest.config.ts")
     assert is_production_path("src/app.py")
+    assert is_production_path("src/app.ts")
     assert not is_production_path("tests/test_app.py")
     assert not is_production_path("pyproject.toml")
+
+
+def test_is_javascript_test_file():
+    assert is_javascript_test_file("pricing.test.js")
+    assert is_javascript_test_file("auth.spec.ts")
+    assert is_javascript_test_file("src/__tests__/util.ts")
+    assert not is_javascript_test_file("src/pricing.ts")
+    assert not is_javascript_test_file("corpus/cases/x/after/foo.test.js")
 
 
 def _git(cwd: Path, *args: str) -> None:

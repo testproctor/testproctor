@@ -1,0 +1,7 @@
+{
+  "id": "js_tt007_to_be_defined",
+  "title": "Only toBeDefined in a new test",
+  "description": "Trivial matcher that proves almost nothing.",
+  "path": "user.test.js",
+  "expect_rules": ["TT007"]
+}

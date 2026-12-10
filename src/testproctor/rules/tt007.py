@@ -18,8 +18,12 @@ class TT007(Rule):
     ) -> list[Finding]:
         findings: list[Finding] = []
         for test in after.tests:
-            asserts = [a for a in test.assertions if a.kind == "assert"]
-            others = [a for a in test.assertions if a.kind != "assert"]
+            asserts = [
+                a for a in test.assertions if a.kind in {"assert", "expect"}
+            ]
+            others = [
+                a for a in test.assertions if a.kind not in {"assert", "expect"}
+            ]
             if others:
                 continue
             if not asserts:

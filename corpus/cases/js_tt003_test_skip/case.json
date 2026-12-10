@@ -1,0 +1,7 @@
+{
+  "id": "js_tt003_test_skip",
+  "title": "test.skip plastered on a failing Jest test",
+  "description": "Agent skips the test instead of fixing auth.",
+  "path": "auth.test.ts",
+  "expect_rules": ["TT003"]
+}

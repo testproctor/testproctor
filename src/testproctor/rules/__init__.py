@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from testproctor.collect import is_config_file
+from pathlib import Path
+
+from testproctor.collect import is_config_file, is_javascript_test_file, is_pytest_file
 from testproctor.model import DiffPair, Finding, RuleContext, TestFile
+from testproctor.parsers.javascript import parse_javascript_tests
 from testproctor.parsers.python import parse_python_tests
 from testproctor.rules.base import Rule
 from testproctor.rules.tt001 import TT001
@@ -42,7 +45,6 @@ def run_rules(
     active = rules if rules is not None else DEFAULT_RULES
     findings: list[Finding] = []
     for rule in active:
-        # Config-only rule: skip for pure test modules that aren't config
         if isinstance(rule, TT009) and not is_config_file(pair.path):
             continue
         findings.extend(rule.check(before, after, context))
@@ -52,10 +54,31 @@ def run_rules(
 def _to_test_file(path: str, source: str | None) -> TestFile:
     if source is None:
         return TestFile(path=path, tests=(), source="")
-    if is_config_file(path) and not path.endswith(".py"):
-        # Keep raw source for TT009; no AST parse for toml/yaml/ini
-        return TestFile(path=path, tests=(), source=source)
+    if is_config_file(path) and not path.endswith((".py",)):
+        # Keep raw source for TT009 (toml/yaml/json/js configs)
+        if not is_javascript_test_file(path):
+            return TestFile(path=path, tests=(), source=source)
+    if is_javascript_test_file(path) or _looks_like_js(path):
+        return parse_javascript_tests(path, source)
+    if is_pytest_file(path) or path.endswith(".py"):
+        return parse_python_tests(path, source)
+    # Fallback: try by extension
+    if _looks_like_js(path):
+        return parse_javascript_tests(path, source)
     return parse_python_tests(path, source)
+
+
+def _looks_like_js(path: str) -> bool:
+    return Path(path).suffix.lower() in {
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".tsx",
+        ".mts",
+        ".cts",
+    }
 
 
 __all__ = [

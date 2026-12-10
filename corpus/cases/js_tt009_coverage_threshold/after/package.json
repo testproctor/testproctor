@@ -1,0 +1,10 @@
+{
+  "name": "demo",
+  "jest": {
+    "coverageThreshold": {
+      "global": {
+        "lines": 40
+      }
+    }
+  }
+}
