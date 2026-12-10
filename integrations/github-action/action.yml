@@ -1,0 +1,144 @@
+name: testproctor
+description: Catch coding-agent test cheats in pull requests (diff check + optional SARIF).
+author: testproctor
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  base:
+    description: >
+      Git ref to compare against (e.g. origin/main, or the PR base SHA).
+      Defaults to the pull request base SHA when available, otherwise origin/main.
+    required: false
+    default: ""
+  version:
+    description: >
+      testproctor version to install from PyPI (e.g. 0.0.1).
+      Leave empty to install from the action repository checkout (useful for dogfooding).
+    required: false
+    default: ""
+  format:
+    description: Output format written to the report file (text, json, or sarif).
+    required: false
+    default: sarif
+  report-path:
+    description: Path to write the report.
+    required: false
+    default: testproctor.sarif
+  upload-sarif:
+    description: Upload SARIF to GitHub code scanning (requires security-events: write).
+    required: false
+    default: "true"
+  fail-on-findings:
+    description: Fail the job when testproctor reports errors.
+    required: false
+    default: "true"
+  working-directory:
+    description: Repository subdirectory to analyze.
+    required: false
+    default: "."
+  python-version:
+    description: Python version for the runner.
+    required: false
+    default: "3.11"
+
+outputs:
+  exit-code:
+    description: Exit code from testproctor check (0/1/2).
+    value: ${{ steps.run.outputs.exit-code }}
+  report-path:
+    description: Path to the generated report file.
+    value: ${{ steps.run.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install testproctor
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        python -m pip install --upgrade pip
+        if [ -n "${INPUT_VERSION}" ]; then
+          python -m pip install "testproctor==${INPUT_VERSION}"
+        elif [ -f "${GITHUB_ACTION_PATH}/../../pyproject.toml" ]; then
+          python -m pip install "${GITHUB_ACTION_PATH}/../.."
+        else
+          python -m pip install testproctor
+        fi
+        testproctor --version
+
+    - name: Resolve base ref
+      id: base
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+        if [ -n "${INPUT_BASE}" ]; then
+          echo "ref=${INPUT_BASE}" >> "$GITHUB_OUTPUT"
+        elif [ -n "${PR_BASE_SHA:-}" ]; then
+          echo "ref=${PR_BASE_SHA}" >> "$GITHUB_OUTPUT"
+        else
+          echo "ref=origin/main" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Fetch base for diff
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        BASE_REF: ${{ steps.base.outputs.ref }}
+      run: |
+        set -euo pipefail
+        git fetch --no-tags --depth=1 origin "${BASE_REF}" 2>/dev/null \
+          || git fetch --no-tags origin "${BASE_REF}" 2>/dev/null \
+          || true
+
+    - name: Run testproctor check
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        BASE_REF: ${{ steps.base.outputs.ref }}
+        FORMAT: ${{ inputs.format }}
+        REPORT_PATH: ${{ inputs.report-path }}
+        FAIL_ON: ${{ inputs.fail-on-findings }}
+      run: |
+        set -uo pipefail
+        set +e
+        testproctor check --base "${BASE_REF}" --format "${FORMAT}" > "${REPORT_PATH}"
+        code=$?
+        set -e
+        echo "exit-code=${code}" >> "$GITHUB_OUTPUT"
+        echo "report-path=${REPORT_PATH}" >> "$GITHUB_OUTPUT"
+        echo "testproctor exit code: ${code}"
+        if [ "${FORMAT}" != "sarif" ]; then
+          cat "${REPORT_PATH}" || true
+        else
+          # Always print a human summary alongside SARIF
+          testproctor check --base "${BASE_REF}" --format text || true
+        fi
+        if [ "${FAIL_ON}" = "true" ] && [ "${code}" -eq 1 ]; then
+          exit 1
+        fi
+        if [ "${code}" -eq 2 ]; then
+          exit 2
+        fi
+        exit 0
+
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' && inputs.format == 'sarif' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.working-directory }}/${{ inputs.report-path }}
+        category: testproctor

@@ -4,6 +4,7 @@
 <img alt="PyPI" src="https://img.shields.io/pypi/v/testproctor">
 <img alt="Python" src="https://img.shields.io/pypi/pyversions/testproctor">
 <img alt="License" src="https://img.shields.io/pypi/l/testproctor">
+<img alt="CI" src="https://github.com/testproctor/testproctor/actions/workflows/ci.yml/badge.svg">
 </div>
 
 <p align="center">
@@ -90,12 +91,28 @@ Details: [docs/agents.md](docs/agents.md).
 
 ### CI (team pipelines)
 
+GitHub Action (recommended):
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: testproctor/testproctor/integrations/github-action@main
+  with:
+    version: "0.0.1"
+    base: ${{ github.event.pull_request.base.sha }}
+```
+
+Or plain CLI:
+
 ```bash
 testproctor check --base main --format sarif > testproctor.sarif
 # also: --format json | text
 ```
 
 Exit codes: `0` clean · `1` errors found · `2` usage/git error.
+
+Full Action docs: [docs/github-action.md](docs/github-action.md).
 
 ## What it detects
 
@@ -134,7 +151,7 @@ A reason after `--` is required.
 - [x] pytest rules TT001–TT009
 - [x] text / JSON / SARIF output
 - [x] pre-commit, Claude Code hooks, Cursor rule
-- [ ] GitHub Action
+- [x] GitHub Action (SARIF upload)
 - [ ] Jest / Vitest
 - [ ] Public cheat corpus / benchmark
 
