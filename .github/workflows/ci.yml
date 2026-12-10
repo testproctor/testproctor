@@ -35,8 +35,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
       pull-requests: read
+      # SARIF upload needs security-events + code scanning enabled on the repo.
+      # Keep dogfood focused on the check; enable upload in consumer workflows.
+      security-events: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,5 +51,5 @@ jobs:
           # Install from this checkout so PRs dogfood the branch under test
           version: ""
           base: ${{ github.event.pull_request.base.sha }}
-          upload-sarif: true
+          upload-sarif: false
           fail-on-findings: true

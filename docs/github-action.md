@@ -61,5 +61,17 @@ testproctor check --base origin/main --format sarif > testproctor.sarif
 
 ## Permissions
 
-SARIF upload needs `security-events: write`. Private repos and orgs may also need
-code scanning enabled.
+SARIF upload needs:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: read
+  security-events: write
+  actions: read
+```
+
+Code scanning must be available for the repository (GitHub Advanced Security on
+private repos; public repos generally support SARIF upload). If upload is not
+configured yet, set `upload-sarif: false` — the diff check still fails the job
+when cheats are found.
