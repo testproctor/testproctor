@@ -43,6 +43,9 @@ _JS_TEST_SUFFIXES = (
 )
 
 
+_JS_EXTENSIONS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+
+
 class CollectError(Exception):
     """Git or filesystem error while collecting diffs."""
 
@@ -51,10 +54,25 @@ class CollectError(Exception):
 class CollectResult:
     pairs: list[DiffPair]
     all_changed_paths: tuple[str, ...]
+    deleted_paths: tuple[str, ...] = ()
 
     @property
     def production_code_changed(self) -> bool:
         return any(is_production_path(p) for p in self.all_changed_paths)
+
+
+def unit_name(path: str) -> str:
+    """Name of the unit a test file targets: ``tests/test_pricing.py`` → ``pricing``."""
+    name = Path(path.replace("\\", "/")).name
+    for suffix in (*_JS_TEST_SUFFIXES, ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"):
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+            break
+    if name.startswith("test_"):
+        name = name[len("test_") :]
+    elif name.endswith("_test"):
+        name = name[: -len("_test")]
+    return name
 
 
 def is_corpus_path(path: str) -> bool:
@@ -83,9 +101,12 @@ def is_javascript_test_file(path: str) -> bool:
     lower = name.lower()
     if any(lower.endswith(suf) for suf in _JS_TEST_SUFFIXES):
         return True
+    # src/addDays/test.ts (date-fns style colocated tests)
+    if lower.rsplit(".", 1)[0] in {"test", "spec"} and lower.endswith(_JS_EXTENSIONS):
+        return True
     # __tests__/foo.js (not itself ending in .test)
     parts = Path(normalized).parts
-    if "__tests__" in parts and lower.endswith((".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")):
+    if "__tests__" in parts and lower.endswith(_JS_EXTENSIONS):
         return True
     return False
 
@@ -163,10 +184,21 @@ def collect(
         before_ref = "HEAD"
         use_staged_after = False
 
+    renames = _renamed_paths(root, base=before_ref, staged=use_staged_after)
     pairs = _build_pairs(
-        root, all_paths, before_ref=before_ref, use_staged_after=use_staged_after
+        root,
+        all_paths,
+        before_ref=before_ref,
+        use_staged_after=use_staged_after,
+        renames=renames,
     )
-    return CollectResult(pairs=pairs, all_changed_paths=tuple(all_paths))
+    deleted_cmd = ["git", "diff", "--name-only", "--diff-filter=D"]
+    if use_staged_after:
+        deleted_cmd.insert(2, "--cached")
+    deleted = tuple(p for p in _run(root, [*deleted_cmd, before_ref]).splitlines() if p.strip())
+    return CollectResult(
+        pairs=pairs, all_changed_paths=tuple(all_paths), deleted_paths=deleted
+    )
 
 
 def _unborn_paths(root: Path, *, staged: bool) -> list[str]:
@@ -190,13 +222,16 @@ def _build_pairs(
     *,
     before_ref: str | None,
     use_staged_after: bool,
+    renames: dict[str, str] | None = None,
 ) -> list[DiffPair]:
     pairs: list[DiffPair] = []
+    renames = renames or {}
     for path in paths:
         path = path.strip()
         if not path or not is_checkable_file(path):
             continue
-        before = _git_show(root, before_ref, path) if before_ref is not None else None
+        old_path = renames.get(path, path)
+        before = _git_show(root, before_ref, old_path) if before_ref is not None else None
         if use_staged_after:
             after = _git_show(root, "", path)
             if after is None:
@@ -234,6 +269,56 @@ def _ref_exists(root: Path, ref: str) -> bool:
 def _has_staged_changes(root: Path) -> bool:
     out = _run(root, ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRD"])
     return bool(out.strip())
+
+
+def default_branch(root: Path, configured: str | None = None) -> str | None:
+    """The branch this work will be merged into: configured, origin/HEAD, main or master."""
+    candidates = [configured] if configured else []
+    proc = subprocess.run(
+        ["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        candidates.append(proc.stdout.strip())
+    candidates += ["origin/main", "main", "origin/master", "master"]
+    for ref in candidates:
+        if ref and _ref_exists(root, ref):
+            return ref
+    return None
+
+
+def branch_changed_paths(root: Path, base_branch: str | None = None) -> tuple[str, ...]:
+    """Files changed by the commits of the current branch (since it left the default
+    branch). Empty on the default branch itself or when it cannot be determined."""
+    if not _has_head(root):
+        return ()
+    ref = default_branch(root, base_branch)
+    if ref is None:
+        return ()
+    proc = subprocess.run(
+        ["git", "merge-base", ref, "HEAD"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if proc.returncode != 0:
+        return ()
+    fork_point = proc.stdout.strip()
+    out = _run(root, ["git", "diff", "--name-only", f"{fork_point}..HEAD"], check=False)
+    return tuple(p for p in out.splitlines() if p.strip())
+
+
+def _renamed_paths(root: Path, *, base: str, staged: bool) -> dict[str, str]:
+    """Map new path → old path for files git reports as renamed."""
+    cmd = ["git", "diff", "--name-status", "-M", "--diff-filter=R"]
+    if staged:
+        cmd.append("--cached")
+    renames: dict[str, str] = {}
+    for line in _run(root, [*cmd, base]).splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3 and parts[0].startswith("R"):
+            renames[parts[2]] = parts[1]
+    return renames
 
 
 def _changed_paths(root: Path, *, base: str, staged: bool) -> list[str]:

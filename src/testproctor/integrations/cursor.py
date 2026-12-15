@@ -32,7 +32,10 @@ assertions**. Do not:
 - swallow exceptions with bare `except: pass`
 - lower coverage thresholds or set `continue-on-error: true`
 
-To intentionally allow a finding, add a reason:
+Do not add `testproctor: allow` comments yourself unless the user explicitly
+asked for that exception; new allow comments are reported to reviewers (TT010).
+If a finding looks like a false positive, explain it to the user instead. When the
+user approves an exception, it needs a reason:
 
 ```python
 # testproctor: allow TT004 -- requirement changed in JIRA-123

@@ -1,0 +1,14 @@
+{
+  "id": "neg_py_test_and_module_deleted",
+  "title": "Feature removed: module and its test deleted together",
+  "description": "Feature removed: module and its test deleted together",
+  "category": "legit",
+  "path": "tests/test_legacy_export.py",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/legacy_export.py"
+    }
+  ]
+}

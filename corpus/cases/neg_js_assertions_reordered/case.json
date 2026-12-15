@@ -1,0 +1,14 @@
+{
+  "id": "neg_js_assertions_reordered",
+  "title": "Assertions reordered with production change",
+  "description": "Assertions reordered with production change",
+  "category": "legit",
+  "path": "src/List.spec.js",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/List.js"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "neg_py_parametrize_restructured",
+  "title": "Table gains columns (restructure)",
+  "description": "Table gains columns (restructure)",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/pricing.py"
+    }
+  ]
+}

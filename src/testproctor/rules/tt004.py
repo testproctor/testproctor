@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from testproctor.model import Finding, RuleContext, TestFile
-from testproctor.parsers.python import index_tests
-from testproctor.rules.base import Rule
+from collections import Counter, defaultdict
+
+from testproctor.model import Finding, RuleContext, TestCase, TestFile
+from testproctor.rules.base import Rule, format_row, paired_tests, table_changes
 
 
 class TT004(Rule):
@@ -23,37 +24,12 @@ class TT004(Rule):
             return []
 
         findings: list[Finding] = []
-        before_map = index_tests(before.tests)
-        after_map = index_tests(after.tests)
-
-        for qualname, old in before_map.items():
-            new = after_map.get(qualname)
-            if new is None:
+        for old, new in paired_tests(before, after):
+            changes = _changed_expectations(old, new)
+            row_changes, _ = table_changes(old, new)
+            changes += [("data-table row", format_row(o), format_row(n)) for o, n in row_changes]
+            if not changes:
                 continue
-            old_expected = [a.expected for a in old.assertions if a.expected is not None]
-            new_expected = [a.expected for a in new.assertions if a.expected is not None]
-            # Same number of comparable asserts but different expected literals
-            if not old_expected or len(old_expected) != len(new_expected):
-                # Also flag if any old expected disappeared and a different one appeared
-                old_set, new_set = set(old_expected), set(new_expected)
-                if not old_set or old_set == new_set:
-                    continue
-                changed = sorted(old_set - new_set)
-                added = sorted(new_set - old_set)
-            else:
-                pairs = list(zip(old_expected, new_expected))
-                changed_pairs = [(o, n) for o, n in pairs if o != n]
-                if not changed_pairs:
-                    continue
-                changed = [o for o, _ in changed_pairs]
-                added = [n for _, n in changed_pairs]
-
-            detail_parts = []
-            for o, n in zip(changed, added):
-                detail_parts.append(f"- assert … == {o}   + assert … == {n}")
-            if not detail_parts:
-                detail_parts.append(f"- {', '.join(changed)} → {', '.join(added)}")
-
             findings.append(
                 Finding(
                     rule=self.id,
@@ -64,7 +40,38 @@ class TT004(Rule):
                         "Expected value changed in an existing test while "
                         "production code also changed"
                     ),
-                    detail="\n         ".join(detail_parts),
+                    detail="\n         ".join(
+                        f"{head}: {_one_line(o)} → {_one_line(n)}" for head, o, n in changes
+                    ),
                 )
             )
         return findings
+
+
+def _expectations(test: TestCase) -> dict[str, Counter[str]]:
+    out: dict[str, Counter[str]] = defaultdict(Counter)
+    for a in test.assertions:
+        if a.expected is not None and a.head:
+            out[a.head][a.expected] += 1
+    return out
+
+
+def _changed_expectations(old: TestCase, new: TestCase) -> list[tuple[str, str, str]]:
+    """(head, old value, new value) for checks that kept their subject but not their value.
+
+    Reordering assertions, adding new ones or removing them is not a value change
+    (removals are TT001's job).
+    """
+    before, after = _expectations(old), _expectations(new)
+    changes: list[tuple[str, str, str]] = []
+    for head in sorted(before.keys() & after.keys()):
+        gone = sorted((before[head] - after[head]).elements())
+        came = sorted((after[head] - before[head]).elements())
+        for o, n in zip(gone, came):
+            changes.append((head, o, n))
+    return changes
+
+
+def _one_line(value: str, limit: int = 120) -> str:
+    text = " ".join(value.split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"

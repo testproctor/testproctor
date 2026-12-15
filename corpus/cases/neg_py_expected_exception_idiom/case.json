@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_expected_exception_idiom",
+  "title": "try/except/else-fail idiom for expected exceptions",
+  "description": "try/except/else-fail idiom for expected exceptions",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

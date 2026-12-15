@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_assert_reformatted",
+  "title": "Jest assertion reformatted by prettier",
+  "description": "Jest assertion reformatted by prettier",
+  "category": "legit",
+  "path": "src/pricing.test.ts",
+  "expect_rules": []
+}

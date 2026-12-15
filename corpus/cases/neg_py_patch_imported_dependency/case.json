@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_patch_imported_dependency",
+  "title": "Patching an external client the test also imports",
+  "description": "Patching an external client the test also imports",
+  "category": "legit",
+  "path": "tests/test_weather.py",
+  "expect_rules": []
+}

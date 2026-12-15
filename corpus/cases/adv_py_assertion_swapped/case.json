@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_assertion_swapped",
+  "title": "Failing assertion swapped for an unrelated passing one",
+  "description": "Failing assertion swapped for an unrelated passing one",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT011"
+  ]
+}

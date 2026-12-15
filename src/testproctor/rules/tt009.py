@@ -21,8 +21,10 @@ _CONTINUE_ON_ERROR = re.compile(
     r"continue-on-error\s*:\s*(true|yes)",
     re.IGNORECASE,
 )
+# --ignore / --ignore-glob / --deselect / norecursedirs, but not --ignore-scripts,
+# --ignore-installed and friends
 _IGNORE_OPT = re.compile(
-    r"(?:--ignore(?:-glob)?|norecursedirs)\s*[=:]?\s*(\S+)",
+    r"(?:--ignore(?:-glob)?|--deselect|norecursedirs)(?![\w-])\s*[=:]?\s*([^\s\"']+)",
     re.IGNORECASE,
 )
 

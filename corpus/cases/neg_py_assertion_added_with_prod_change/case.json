@@ -1,0 +1,14 @@
+{
+  "id": "neg_py_assertion_added_with_prod_change",
+  "title": "New assertion added while production changes",
+  "description": "New assertion added while production changes",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/pricing.py"
+    }
+  ]
+}

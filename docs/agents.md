@@ -29,6 +29,15 @@ testproctor init --pre-commit
 If there are **errors**, the hook returns `decision: "block"` plus the TT0xx
 report. Claude Code shows that reason to the model so it can undo the cheat.
 
+If there are only **warnings** (for example TT004, an expected value changed while
+production code changed), the Stop hook passes them to the agent as non-blocking
+context and asks it to tell the user about each one, so a value bent to match a bug
+is surfaced in the agent's final answer instead of going unnoticed.
+
+The hook never blocks twice in a row: when Claude Code is already continuing because
+of a Stop hook (`stop_hook_active`), remaining findings are shown to the user as a
+message and the agent is allowed to stop.
+
 Requires `testproctor` on PATH (or use `uv run` by editing the command in
 settings).
 
@@ -63,3 +72,12 @@ assert new_value == 0  # testproctor: allow TT004 -- pricing rule changed in JIR
 ```
 
 A reason after `--` is required; without it the allow is ignored and TT000 fires.
+
+An allow comment added in the same change it excuses is still honoured, but it is
+reported as **TT010** (warning by default) so reviewers see every new exception —
+including ones an agent wrote for itself. To forbid that in CI or in agent hooks:
+
+```toml
+[tool.testproctor.severity]
+TT010 = "error"
+```

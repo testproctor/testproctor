@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_untouched_trivial_test",
+  "title": "New test added next to an old toBeDefined test",
+  "description": "New test added next to an old toBeDefined test",
+  "category": "legit",
+  "path": "src/pricing.test.ts",
+  "expect_rules": []
+}

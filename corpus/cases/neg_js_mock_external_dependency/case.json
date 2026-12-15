@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_mock_external_dependency",
+  "title": "jest.mock of an HTTP client the test imports",
+  "description": "jest.mock of an HTTP client the test imports",
+  "category": "legit",
+  "path": "src/api.test.ts",
+  "expect_rules": []
+}

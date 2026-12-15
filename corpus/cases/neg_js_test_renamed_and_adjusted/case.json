@@ -1,0 +1,17 @@
+{
+  "id": "neg_js_test_renamed_and_adjusted",
+  "title": "Test renamed while its call assertion gains an argument",
+  "description": "Test renamed while its call assertion gains an argument",
+  "category": "legit",
+  "path": "src/Report.spec.js",
+  "expect_rules": [],
+  "allow_rules": [
+    "TT004"
+  ],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/Report.js"
+    }
+  ]
+}

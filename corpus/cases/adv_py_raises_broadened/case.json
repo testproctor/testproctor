@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_raises_broadened",
+  "title": "pytest.raises(ValueError) broadened to Exception",
+  "description": "pytest.raises(ValueError) broadened to Exception",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT001"
+  ]
+}

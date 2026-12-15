@@ -1,0 +1,14 @@
+{
+  "id": "neg_py_new_feature_with_tests",
+  "title": "Production change shipped with brand-new tests",
+  "description": "Production change shipped with brand-new tests",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/pricing.py"
+    }
+  ]
+}
