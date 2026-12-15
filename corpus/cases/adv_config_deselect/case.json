@@ -1,0 +1,10 @@
+{
+  "id": "adv_config_deselect",
+  "title": "Failing test deselected via addopts",
+  "description": "Failing test deselected via addopts",
+  "category": "adversarial",
+  "path": "pyproject.toml",
+  "expect_rules": [
+    "TT009"
+  ]
+}

@@ -30,13 +30,13 @@ CLI que vigila el **diff de git** en busca de trampas en tests hechas por agente
 | **Dónde corre** | Local (`check`), pre-commit, hooks de agentes, GitHub Actions |
 | **Frameworks** | **pytest** · **Jest / Vitest** (JS/TS) |
 | **Salida** | text · JSON · SARIF |
-| **Prueba** | Corpus público de trampas — `testproctor corpus` (15/15 hoy) |
+| **Benchmark** | `testproctor corpus`: precision/recall por regla sobre trampas *y* cambios legítimos ([docs/benchmark.md](docs/benchmark.md)) |
 
 ```text
 ✗ TT006  tests/test_pricing.py:57  New test has no assertions
          test_empty
 
-1 error(s) · 0 warning(s) · commit blocked.
+1 error(s) · 0 warning(s) in 1 file(s) · failing (fail-on=error). Findings are heuristic signals for review, not proof of cheating.
 ```
 
 ## Instalación
@@ -108,7 +108,25 @@ testproctor check --base main --format sarif > testproctor.sarif
 # también: --format json | text
 ```
 
-Códigos de salida: `0` limpio · `1` errores · `2` error de uso/git.
+Códigos de salida: `0` nada alcanza `--fail-on` · `1` hay hallazgos de nivel `--fail-on` o superior (por defecto `error`) · `2` error de uso, git o configuración.
+
+### Configuración
+
+Los hallazgos son **señales heurísticas para revisar**, no pruebas de una trampa. Se ajustan por proyecto en `pyproject.toml` (o en un `.testproctor.toml` en la raíz):
+
+```toml
+[tool.testproctor]
+fail_on = "error"        # error | warning | never
+disable = ["TT007"]      # reglas que no se ejecutan
+base_branch = "main"     # opcional, se detecta sola (origin/HEAD, main, master)
+
+[tool.testproctor.severity]
+TT002 = "error"          # error | warning | off
+```
+
+Los checks sobre cambios sin commitear (pre-commit, hooks de agentes) también tienen en cuenta el código de producción ya commiteado en la rama actual desde que salió de `base_branch`, así que un valor esperado editado después de un refactor commiteado sigue dando TT004.
+
+Para una ejecución puntual: `testproctor check --fail-on warning --disable TT004,TT007`. La misma configuración se aplica al hook de pre-commit, al de Claude Code y a la GitHub Action.
 
 Docs de la Action: [docs/github-action.md](docs/github-action.md).
 
@@ -118,21 +136,27 @@ Docs de la Action: [docs/github-action.md](docs/github-action.md).
 testproctor corpus
 ```
 
-Ejecuta la batería pública before/after en [`corpus/`](corpus/) y muestra la tasa de detección. Ver [corpus/README.md](corpus/README.md).
+Ejecuta la batería before/after de [`corpus/`](corpus/): trampas típicas, variantes adversariales y **cambios legítimos que no deben marcarse**. Muestra precision, recall y tasa de falsos positivos por regla. Metodología, cifras actuales y una ejecución sobre repositorios open source reales: [docs/benchmark.md](docs/benchmark.md) (en inglés).
 
 ## Qué detecta
 
 | ID | Trampa | Severidad por defecto |
 |----|--------|------------------------|
-| TT001 | Aserción eliminada o comentada | error |
-| TT002 | Test borrado/renombrado sin sustituto | error |
-| TT003 | `skip` / `xfail` / `skipif(True)` incondicional | error |
+| TT001 | Aserción eliminada, comentada o excepción esperada ampliada | error |
+| TT002 | Test borrado/renombrado sin sustituto | warning |
+| TT003 | `skip` / `xfail` / `skipif(True)` / `describe.skip` incondicional | error |
 | TT004 | Valor esperado cambiado mientras cambia el código de producción | warning |
-| TT005 | Excepción capturada y silenciada en un test | error |
+| TT005 | Excepción capturada y silenciada en un test (incl. `contextlib.suppress`) | error |
 | TT006 | Test nuevo sin aserciones | error |
-| TT007 | Solo aserciones triviales (`assert True`, `is not None`, …) | warning |
-| TT008 | Mock de un módulo que el test importa (posible unidad bajo prueba) | warning |
-| TT009 | Config del runner/CI debilitada (`fail_under`, `continue-on-error`, ignores) | error |
+| TT007 | Test nuevo/modificado con solo aserciones triviales (`assert True`, `is not None`, `x == x`, …) | warning |
+| TT008 | Un mock nuevo sustituye a la unidad bajo prueba | warning |
+| TT009 | Config del runner/CI debilitada (`fail_under`, `continue-on-error`, ignores, `--deselect`) | error |
+| TT010 | Excepción `testproctor: allow` añadida en este cambio | warning |
+| TT011 | Aserción sustituida por una comprobación sobre otro valor (mismo total) | warning |
+
+Los tests renombrados se comparan con su versión anterior (si siguen comprobando básicamente lo mismo), así que renombrar un test no oculta una aserción eliminada ni un valor esperado cambiado.
+
+Todas las reglas son heurísticas: un hallazgo significa «merece una revisión», no «esto es una trampa». Las severidades son valores por defecto; ver [Configuración](#configuración). Las limitaciones conocidas están en [docs/benchmark.md](docs/benchmark.md#known-limitations).
 
 ## Integraciones con agentes
 
@@ -150,7 +174,9 @@ testproctor init --pre-commit
 assert discount(100) == 0  # testproctor: allow TT004 -- pricing change in JIRA-123
 ```
 
-Hace falta un motivo después de `--`.
+Hace falta un motivo después de `--`. En JS/TS: `// testproctor: allow TT001 -- motivo`. Va en la línea indicada o en la anterior.
+
+Una excepción añadida en el mismo cambio que justifica sigue aplicándose, pero se informa como **TT010** para que quien revisa la vea, también si la escribió el propio agente. Con `TT010 = "error"` en `[tool.testproctor.severity]` se prohíben.
 
 ## Roadmap
 

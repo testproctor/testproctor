@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_unittest_assert_removed",
+  "title": "self.assertEqual deleted from a unittest test",
+  "description": "self.assertEqual deleted from a unittest test",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT001"
+  ]
+}

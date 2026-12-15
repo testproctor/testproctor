@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_each_curried",
+  "title": "New test.each table test",
+  "description": "New test.each table test",
+  "category": "legit",
+  "path": "src/pricing.test.ts",
+  "expect_rules": []
+}

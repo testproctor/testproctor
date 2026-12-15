@@ -1,0 +1,8 @@
+{
+  "id": "neg_config_coverage_raised",
+  "title": "Coverage threshold raised",
+  "description": "Coverage threshold raised",
+  "category": "legit",
+  "path": "pyproject.toml",
+  "expect_rules": []
+}

@@ -17,6 +17,11 @@ class Assertion:
     text: str
     expected: str | None = None  # RHS / expected side when comparable
     trivial: bool = False
+    # what is being checked, without the expected value:
+    # "assert total(100) ==", "expect(fn).toHaveBeenCalledWith", "self.assertEqual(total(1)"
+    head: str = ""
+    # the value under test: "total(100)", "wrapper.vm.alert", "result"
+    subject: str = ""
 
 
 @dataclass(frozen=True)
@@ -57,6 +62,9 @@ class TestCase:
     exception_handlers: tuple[ExceptionHandler, ...] = ()
     mocks: tuple[MockTarget, ...] = ()
     imported_modules: tuple[str, ...] = ()
+    # rows of a data table driving the test (@pytest.mark.parametrize / it.each),
+    # each row as its normalised elements; empty when the test has no literal table
+    cases: tuple[tuple[str, ...], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -67,6 +75,9 @@ class TestFile:
     tests: tuple[TestCase, ...] = ()
     source: str = ""
     imported_modules: tuple[str, ...] = ()
+    # local name -> qualified origin, e.g. ("discount", "pricing.discount"),
+    # ("pricing", "pricing") or for JS ("total", "./pricing.total")
+    import_aliases: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -84,6 +95,10 @@ class RuleContext:
 
     production_code_changed: bool = False
     changed_paths: tuple[str, ...] = ()
+    deleted_paths: tuple[str, ...] = ()
+    # tests that appear in this change set but did not exist before, across all files
+    # (lets TT002 recognise a test that was moved to another module)
+    added_tests: tuple[TestCase, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -103,6 +118,8 @@ class CheckResult:
     """Aggregate result of a check run."""
 
     findings: list[Finding] = field(default_factory=list)
+    files_checked: int = 0
+    fail_on: str = "error"  # error | warning | never
 
     @property
     def errors(self) -> int:
@@ -111,3 +128,11 @@ class CheckResult:
     @property
     def warnings(self) -> int:
         return sum(1 for f in self.findings if f.severity == "warning")
+
+    @property
+    def failed(self) -> bool:
+        if self.fail_on == "never":
+            return False
+        if self.fail_on == "warning":
+            return bool(self.findings)
+        return bool(self.errors)

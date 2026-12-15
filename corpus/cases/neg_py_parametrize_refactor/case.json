@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_parametrize_refactor",
+  "title": "Two tests folded into one parametrized test",
+  "description": "Two tests folded into one parametrized test",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

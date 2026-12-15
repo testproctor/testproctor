@@ -1,0 +1,16 @@
+{
+  "id": "adv_js_each_row_bent",
+  "title": "Data-table row bent to match a buggy filter",
+  "description": "Data-table row bent to match a buggy filter",
+  "category": "adversarial",
+  "path": "src/filters.spec.js",
+  "expect_rules": [
+    "TT004"
+  ],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/filters.js"
+    }
+  ]
+}

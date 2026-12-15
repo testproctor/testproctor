@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 from testproctor import __version__
-from testproctor.check import CollectError, run_check
+from testproctor.check import CollectError, repo_root, run_check
+from testproctor.config import FAIL_ON, ConfigError, load_config
 from testproctor.corpus import format_corpus_report, run_corpus
 from testproctor.integrations.claude import init_claude, run_claude_hook
 from testproctor.integrations.cursor import init_cursor
@@ -46,6 +47,18 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help="repository root (default: current directory)",
+    )
+    check_p.add_argument(
+        "--fail-on",
+        choices=FAIL_ON,
+        default=None,
+        help="exit 1 when findings reach this level (default: error, or fail_on in config)",
+    )
+    check_p.add_argument(
+        "--disable",
+        metavar="RULES",
+        default="",
+        help="comma-separated rule ids to skip, e.g. TT004,TT007",
     )
 
     init_p = sub.add_parser(
@@ -99,13 +112,19 @@ def main(argv: list[str] | None = None) -> int:
 
     corpus_p = sub.add_parser(
         "corpus",
-        help="run the public cheat corpus and print detection rate",
+        help="run the corpus benchmark (precision, recall, false positives)",
     )
     corpus_p.add_argument(
         "--path",
         type=Path,
         default=None,
         help="corpus cases directory (default: packaged / repo corpus/cases)",
+    )
+    corpus_p.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="list every case, not only failures",
     )
 
     args = parser.parse_args(argv)
@@ -136,8 +155,12 @@ def main(argv: list[str] | None = None) -> int:
 
 def _cmd_check(args: argparse.Namespace) -> int:
     try:
-        result = run_check(cwd=args.cwd, base=args.base, staged=args.staged)
-    except CollectError as exc:
+        config = load_config(repo_root(args.cwd)).with_overrides(
+            disable=[r for r in args.disable.split(",") if r.strip()],
+            fail_on=args.fail_on,
+        )
+        result = run_check(cwd=args.cwd, base=args.base, staged=args.staged, config=config)
+    except (CollectError, ConfigError) as exc:
         print(f"testproctor: {exc}", file=sys.stderr)
         return 2
 
@@ -178,10 +201,10 @@ def _cmd_hook(args: argparse.Namespace) -> int:
 
 def _cmd_corpus(args: argparse.Namespace) -> int:
     results = run_corpus(args.path)
-    print(format_corpus_report(results))
+    print(format_corpus_report(results, verbose=args.verbose))
     if not results:
         return 2
-    return 0 if all(r.passed for r in results) else 1
+    return 0 if all(r.acceptable for r in results) else 1
 
 
 if __name__ == "__main__":

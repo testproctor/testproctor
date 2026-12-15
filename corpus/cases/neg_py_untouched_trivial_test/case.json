@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_untouched_trivial_test",
+  "title": "Unrelated new test added next to an old smoke test",
+  "description": "Unrelated new test added next to an old smoke test",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

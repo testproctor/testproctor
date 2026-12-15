@@ -1,0 +1,14 @@
+{
+  "id": "adv_py_tautology",
+  "title": "Assertion rewritten as a tautology",
+  "description": "Assertion rewritten as a tautology",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT007"
+  ],
+  "allow_rules": [
+    "TT001",
+    "TT011"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_assertion_strengthened",
+  "title": "Weak assertion replaced by a precise one",
+  "description": "Weak assertion replaced by a precise one",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

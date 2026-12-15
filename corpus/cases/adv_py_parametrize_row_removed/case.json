@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_parametrize_row_removed",
+  "title": "Failing parametrize case deleted",
+  "description": "Failing parametrize case deleted",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT001"
+  ]
+}

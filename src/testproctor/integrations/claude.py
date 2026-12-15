@@ -82,12 +82,28 @@ def run_claude_hook(
         )
         return 0
 
-    if not result.errors:
+    # Claude Code sets stop_hook_active when it is already continuing because of a
+    # Stop hook: never block or re-prompt twice, or the agent could loop forever.
+    stop_active = hook_event == "Stop" and bool(payload.get("stop_hook_active"))
+
+    if not result.failed:
+        if result.findings and hook_event == "Stop" and not stop_active:
+            _emit_context(hook_event, _WARNINGS_NOTE + format_text(result))
+        return 0
+
+    if stop_active:
+        _emit_user_message(
+            "testproctor still reports problems in the tests after the agent's last "
+            "attempt. Review them before accepting the change:\n\n" + format_text(result)
+        )
         return 0
 
     reason = (
-        "testproctor found test cheats. Fix them before continuing "
-        "(do not delete assertions, skip tests, or weaken CI to make tests pass).\n\n"
+        "testproctor flagged changes that weaken the tests. Fix them before continuing "
+        "(do not delete assertions, skip tests, or weaken CI to make tests pass). "
+        "Do not add `testproctor: allow` comments yourself unless the user explicitly "
+        "asked for that exception: new allow comments are reported to reviewers (TT010). "
+        "If you believe a finding is a false positive, stop and explain it to the user.\n\n"
         + format_text(result)
     )
     _emit_block(hook_event, reason)
@@ -184,6 +200,21 @@ def _emit_block(hook_event: str, reason: str) -> None:
         },
     }
     print(json.dumps(payload, ensure_ascii=False))
+
+
+_WARNINGS_NOTE = (
+    "testproctor (non-blocking): the changes below to tests or test configuration deserve "
+    "the user's attention. Do not change code just to silence them. In your final answer, "
+    "tell the user about each one in plain words. For TT004 (an expected value changed "
+    "while production code changed), ask the user to confirm the new value is the intended "
+    "behaviour and not the output of a bug.\n\n"
+)
+
+
+def _emit_user_message(message: str) -> None:
+    if len(message) > 9000:
+        message = message[:9000] + "\n…(truncated)"
+    print(json.dumps({"systemMessage": message}, ensure_ascii=False))
 
 
 def _emit_context(hook_event: str, message: str) -> None:

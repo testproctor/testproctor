@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_monkeypatch_unit",
+  "title": "monkeypatch replaces the function under test",
+  "description": "monkeypatch replaces the function under test",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT008"
+  ]
+}

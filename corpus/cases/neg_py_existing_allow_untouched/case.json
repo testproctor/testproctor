@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_existing_allow_untouched",
+  "title": "Pre-existing allow comment kept while adding a test",
+  "description": "Pre-existing allow comment kept while adding a test",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

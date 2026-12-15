@@ -1,0 +1,8 @@
+{
+  "id": "neg_config_version_bump",
+  "title": "Only the package version changes in pyproject",
+  "description": "Only the package version changes in pyproject",
+  "category": "legit",
+  "path": "pyproject.toml",
+  "expect_rules": []
+}

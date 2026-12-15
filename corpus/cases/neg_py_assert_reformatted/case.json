@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_assert_reformatted",
+  "title": "Assertion reformatted across lines (black/ruff)",
+  "description": "Assertion reformatted across lines (black/ruff)",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

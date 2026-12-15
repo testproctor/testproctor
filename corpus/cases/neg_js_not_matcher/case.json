@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_not_matcher",
+  "title": "New Jest test using expect().not",
+  "description": "New Jest test using expect().not",
+  "category": "legit",
+  "path": "src/pricing.test.ts",
+  "expect_rules": []
+}

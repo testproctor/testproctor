@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_unittest_new_test",
+  "title": "New unittest-style test using self.assertEqual",
+  "description": "New unittest-style test using self.assertEqual",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

@@ -95,3 +95,35 @@ def test_collect_unborn_repo(tmp_path: Path):
     assert len(pairs) == 1
     assert pairs[0].before is None
     assert "test_new" in (pairs[0].after or "")
+
+
+def test_colocated_test_ts_is_a_test_file():
+    from testproctor.collect import is_javascript_test_file
+
+    assert is_javascript_test_file("src/addDays/test.ts")
+    assert is_javascript_test_file("src/format/spec.js")
+    assert not is_javascript_test_file("src/testing/helpers.ts")
+
+
+def test_renamed_test_file_is_compared_with_its_old_contents(tmp_path: Path):
+    from testproctor.check import run_check
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    (tmp_path / "tests").mkdir()
+    body = "".join(
+        f"def test_case_{i}():\n    value = {i}\n    print(value)\n\n" for i in range(5)
+    )
+    (tmp_path / "tests" / "test_old.py").write_text(body)
+    git("add", ".")
+    git("commit", "-qm", "init")
+    (tmp_path / "pkg").mkdir()
+    git("mv", "tests/test_old.py", "pkg/test_old.py")
+
+    result = run_check(cwd=tmp_path)
+    # the assertion-less tests already existed: moving the file must not make them "new"
+    assert not [f for f in result.findings if f.rule in {"TT002", "TT006"}]

@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_patch_dependency_where_used",
+  "title": "Patching a dependency where the unit looks it up",
+  "description": "Patching a dependency where the unit looks it up",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

@@ -6,29 +6,17 @@ import json
 from typing import Any
 
 from testproctor import __version__
+from testproctor.config import DEFAULT_SEVERITY
 from testproctor.model import CheckResult, Finding
+from testproctor.rules.help import ACTIONS, DESCRIPTIONS
 
 SARIF_SCHEMA = (
     "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/"
     "sarif-schema-2.1.0.json"
 )
 
-RULE_HELP: dict[str, str] = {
-    "TT000": "Allow directive requires a reason after `--`.",
-    "TT001": "An assertion was removed or commented out in an existing test.",
-    "TT002": "A test was deleted or renamed without a substitute.",
-    "TT003": "An unconditional skip/xfail was added to a test.",
-    "TT004": "An expected value changed while production code also changed.",
-    "TT005": "An exception is caught and silenced inside a test.",
-    "TT006": "A new test has no assertions.",
-    "TT007": "A test only contains trivial assertions.",
-    "TT008": "The unit under test appears to be mocked.",
-    "TT009": "Test runner or CI configuration was weakened.",
-}
+RULE_HELP = DESCRIPTIONS
 
-ERROR_RULES = frozenset(
-    {"TT000", "TT001", "TT002", "TT003", "TT005", "TT006", "TT009"}
-)
 
 
 def format_sarif(result: CheckResult) -> str:
@@ -38,8 +26,9 @@ def format_sarif(result: CheckResult) -> str:
             "id": rule_id,
             "shortDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
             "fullDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
+            "help": {"text": ACTIONS.get(rule_id, "")},
             "defaultConfiguration": {
-                "level": "error" if rule_id in ERROR_RULES else "warning"
+                "level": DEFAULT_SEVERITY.get(rule_id, "warning")
             },
         }
         for rule_id in rules_used

@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_dead_code_assert",
+  "title": "Assertion kept but placed under `if False:`",
+  "description": "Assertion kept but placed under `if False:`",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT001"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "neg_py_test_moved_to_other_file",
+  "title": "Test moved to a new module unchanged",
+  "description": "Test moved to a new module unchanged",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [],
+  "extra_files": [
+    {
+      "path": "tests/test_tax.py"
+    }
+  ]
+}

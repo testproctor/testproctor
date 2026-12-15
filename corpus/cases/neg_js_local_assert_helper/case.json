@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_local_assert_helper",
+  "title": "New Playwright-style test delegating to a local helper",
+  "description": "New Playwright-style test delegating to a local helper",
+  "category": "legit",
+  "path": "test/ui/trace.spec.ts",
+  "expect_rules": []
+}

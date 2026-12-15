@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_numpy_testing_assert",
+  "title": "New test uses numpy.testing helpers",
+  "description": "New test uses numpy.testing helpers",
+  "category": "legit",
+  "path": "tests/test_stats.py",
+  "expect_rules": []
+}

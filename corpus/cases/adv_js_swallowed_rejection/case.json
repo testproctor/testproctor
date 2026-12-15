@@ -1,0 +1,10 @@
+{
+  "id": "adv_js_swallowed_rejection",
+  "title": "Assertion wrapped in try/catch that swallows",
+  "description": "Assertion wrapped in try/catch that swallows",
+  "category": "adversarial",
+  "path": "src/pricing.test.ts",
+  "expect_rules": [
+    "TT005"
+  ]
+}

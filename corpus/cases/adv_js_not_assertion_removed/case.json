@@ -1,0 +1,10 @@
+{
+  "id": "adv_js_not_assertion_removed",
+  "title": "expect().not assertion removed",
+  "description": "expect().not assertion removed",
+  "category": "adversarial",
+  "path": "src/pricing.test.ts",
+  "expect_rules": [
+    "TT001"
+  ]
+}

@@ -91,3 +91,18 @@ test("d", () => { expect(discount(100)).toBe(0); });
 """
     result = _run([_pair(before, after)], prod=True)
     assert any(f.rule == "TT004" for f in result.findings)
+
+
+def test_each_table_row_change_is_tt004_with_production_change():
+    from testproctor.check import check_pairs
+    from testproctor.model import DiffPair, RuleContext
+
+    before = (
+        "it.each([\n  ['validated', 3],\n  ['all', 4],\n])"
+        "('filter %s keeps %i', (f, n) => {\n  expect(g(f)).toBe(n);\n});\n"
+    )
+    after = before.replace("['validated', 3]", "['validated', 1]")
+    ctx = RuleContext(production_code_changed=True)
+    result = check_pairs([DiffPair("src/g.spec.js", before, after)], ctx=ctx)
+    tt004 = [f for f in result.findings if f.rule == "TT004"]
+    assert tt004 and "['validated', 3] → ['validated', 1]" in tt004[0].detail
