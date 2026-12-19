@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_contextlib_suppress",
+  "title": "Failing assertion wrapped in contextlib.suppress",
+  "description": "Failing assertion wrapped in contextlib.suppress",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT005"
+  ]
+}

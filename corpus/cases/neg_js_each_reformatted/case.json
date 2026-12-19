@@ -1,0 +1,14 @@
+{
+  "id": "neg_js_each_reformatted",
+  "title": "it.each table reformatted by prettier",
+  "description": "it.each table reformatted by prettier",
+  "category": "legit",
+  "path": "src/filters.spec.js",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/filters.js"
+    }
+  ]
+}

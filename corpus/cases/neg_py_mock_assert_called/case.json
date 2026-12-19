@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_mock_assert_called",
+  "title": "New test verifies interaction with mock.assert_called_once_with",
+  "description": "New test verifies interaction with mock.assert_called_once_with",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

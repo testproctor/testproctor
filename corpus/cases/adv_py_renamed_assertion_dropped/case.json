@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_renamed_assertion_dropped",
+  "title": "Test renamed and an assertion dropped at the same time",
+  "description": "Test renamed and an assertion dropped at the same time",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT001"
+  ]
+}

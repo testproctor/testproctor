@@ -1,0 +1,8 @@
+{
+  "id": "neg_config_pip_ignore_installed",
+  "title": "CI pip install --ignore-installed",
+  "description": "CI pip install --ignore-installed",
+  "category": "legit",
+  "path": ".github/workflows/ci.yml",
+  "expect_rules": []
+}

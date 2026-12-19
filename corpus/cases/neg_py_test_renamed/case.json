@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_test_renamed",
+  "title": "Test renamed, body unchanged",
+  "description": "Test renamed, body unchanged",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}

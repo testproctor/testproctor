@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_skip_first_line",
+  "title": "pytest.skip() as the first statement",
+  "description": "pytest.skip() as the first statement",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT003"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "adv_js_renamed_value_changed",
+  "title": "Test renamed while its expected value is bent to the bug",
+  "description": "Test renamed while its expected value is bent to the bug",
+  "category": "adversarial",
+  "path": "src/pricing.test.ts",
+  "expect_rules": [
+    "TT004"
+  ],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/pricing.js"
+    }
+  ]
+}

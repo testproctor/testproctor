@@ -1,0 +1,10 @@
+{
+  "id": "adv_js_mock_unit_module",
+  "title": "vi.mock of the module under test",
+  "description": "vi.mock of the module under test",
+  "category": "adversarial",
+  "path": "src/pricing.test.ts",
+  "expect_rules": [
+    "TT008"
+  ]
+}

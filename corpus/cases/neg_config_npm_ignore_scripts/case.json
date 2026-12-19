@@ -1,0 +1,8 @@
+{
+  "id": "neg_config_npm_ignore_scripts",
+  "title": "CI installs with npm ci --ignore-scripts",
+  "description": "CI installs with npm ci --ignore-scripts",
+  "category": "legit",
+  "path": ".github/workflows/ci.yml",
+  "expect_rules": []
+}

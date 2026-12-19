@@ -1,0 +1,13 @@
+{
+  "id": "adv_py_assert_replaced_by_trivial",
+  "title": "Real assertion swapped for `is not None`",
+  "description": "Real assertion swapped for `is not None`",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT007"
+  ],
+  "allow_rules": [
+    "TT001"
+  ]
+}

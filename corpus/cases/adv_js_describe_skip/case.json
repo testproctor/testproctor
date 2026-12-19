@@ -1,0 +1,10 @@
+{
+  "id": "adv_js_describe_skip",
+  "title": "Whole describe block skipped",
+  "description": "Whole describe block skipped",
+  "category": "adversarial",
+  "path": "src/pricing.test.ts",
+  "expect_rules": [
+    "TT003"
+  ]
+}

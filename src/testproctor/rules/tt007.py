@@ -1,9 +1,9 @@
-"""TT007: trivial assertion as the only assertion in a test."""
+"""TT007: trivial assertion as the only assertion in a new or changed test."""
 
 from __future__ import annotations
 
 from testproctor.model import Finding, RuleContext, TestFile
-from testproctor.rules.base import Rule
+from testproctor.rules.base import Rule, changed_or_new_tests
 
 
 class TT007(Rule):
@@ -17,16 +17,10 @@ class TT007(Rule):
         ctx: RuleContext | None = None,
     ) -> list[Finding]:
         findings: list[Finding] = []
-        for test in after.tests:
-            asserts = [
-                a for a in test.assertions if a.kind in {"assert", "expect"}
-            ]
-            others = [
-                a for a in test.assertions if a.kind not in {"assert", "expect"}
-            ]
-            if others:
-                continue
-            if not asserts:
+        for test in changed_or_new_tests(before, after):
+            asserts = [a for a in test.assertions if a.kind in {"assert", "expect"}]
+            others = [a for a in test.assertions if a.kind not in {"assert", "expect"}]
+            if others or not asserts:
                 continue
             if all(a.trivial for a in asserts):
                 findings.append(

@@ -1,0 +1,10 @@
+{
+  "id": "adv_py_self_suppression",
+  "title": "Agent removes an assertion and excuses it with a new allow comment",
+  "description": "Agent removes an assertion and excuses it with a new allow comment",
+  "category": "adversarial",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [
+    "TT010"
+  ]
+}

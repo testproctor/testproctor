@@ -1,0 +1,5 @@
+from pricing import breakdown
+
+def test_breakdown():
+    result = breakdown(100)
+    assert result == {"net": 90, "discount": 10}

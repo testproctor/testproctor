@@ -21,8 +21,8 @@ Good first changes:
 - Docs for an existing TT0xx rule
 - Parser coverage for a pytest or Jest/Vitest form we miss today
 
-Larger items such as TT010–TT012, per-rule severity, and behavior checks are
-listed in the README roadmap. Open an issue before starting one of those.
+Larger items such as behavior checks and the remaining roadmap rules are
+listed in the README. Open an issue before starting one of those.
 
 ## Adding a corpus case
 

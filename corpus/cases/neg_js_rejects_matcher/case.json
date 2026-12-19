@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_rejects_matcher",
+  "title": "New async test using expect().rejects",
+  "description": "New async test using expect().rejects",
+  "category": "legit",
+  "path": "src/pricing.test.ts",
+  "expect_rules": []
+}

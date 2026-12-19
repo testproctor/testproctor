@@ -1,0 +1,8 @@
+{
+  "id": "neg_js_skipif_curried",
+  "title": "Conditional test.skipIf(cond)(name, fn)",
+  "description": "Conditional test.skipIf(cond)(name, fn)",
+  "category": "legit",
+  "path": "src/context.test.ts",
+  "expect_rules": []
+}

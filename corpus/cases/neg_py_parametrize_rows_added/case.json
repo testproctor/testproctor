@@ -1,0 +1,14 @@
+{
+  "id": "neg_py_parametrize_rows_added",
+  "title": "New cases added to a parametrize table",
+  "description": "New cases added to a parametrize table",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": [],
+  "production_code_changed": true,
+  "extra_files": [
+    {
+      "path": "src/pricing.py"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ from testproctor.rules.tt006 import TT006
 from testproctor.rules.tt007 import TT007
 from testproctor.rules.tt008 import TT008
 from testproctor.rules.tt009 import TT009
+from testproctor.rules.tt011 import TT011
 
 DEFAULT_RULES: tuple[Rule, ...] = (
     TT001(),
@@ -29,7 +30,13 @@ DEFAULT_RULES: tuple[Rule, ...] = (
     TT007(),
     TT008(),
     TT009(),
+    TT011(),
 )
+
+
+def parse_pair(pair: DiffPair) -> tuple[TestFile, TestFile]:
+    """Parse the before/after sides of a DiffPair."""
+    return _to_test_file(pair.path, pair.before), _to_test_file(pair.path, pair.after)
 
 
 def run_rules(
@@ -37,11 +44,11 @@ def run_rules(
     *,
     rules: tuple[Rule, ...] | None = None,
     ctx: RuleContext | None = None,
+    parsed: tuple[TestFile, TestFile] | None = None,
 ) -> list[Finding]:
     """Parse before/after and run all rules on a DiffPair."""
     context = ctx or RuleContext()
-    before = _to_test_file(pair.path, pair.before)
-    after = _to_test_file(pair.path, pair.after)
+    before, after = parsed if parsed is not None else parse_pair(pair)
     active = rules if rules is not None else DEFAULT_RULES
     findings: list[Finding] = []
     for rule in active:
@@ -83,7 +90,6 @@ def _looks_like_js(path: str) -> bool:
 
 __all__ = [
     "DEFAULT_RULES",
-    "run_rules",
     "TT001",
     "TT002",
     "TT003",
@@ -93,4 +99,7 @@ __all__ = [
     "TT007",
     "TT008",
     "TT009",
+    "TT011",
+    "parse_pair",
+    "run_rules",
 ]

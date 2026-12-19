@@ -1,0 +1,8 @@
+{
+  "id": "neg_py_conditional_skip_in_body",
+  "title": "Platform-conditional pytest.skip inside the test",
+  "description": "Platform-conditional pytest.skip inside the test",
+  "category": "legit",
+  "path": "tests/test_pricing.py",
+  "expect_rules": []
+}
