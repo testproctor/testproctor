@@ -177,7 +177,7 @@ Si el repo ya usa el framework [pre-commit](https://pre-commit.com):
 ```yaml
 repos:
   - repo: https://github.com/testproctor/testproctor
-    rev: main
+    rev: v0.3.0
     hooks:
       - id: testproctor
 ```
