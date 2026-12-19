@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
-Focus: fewer false positives and an honest benchmark. See [docs/benchmark.md](docs/benchmark.md).
+Focus: fewer false positives, an honest benchmark, and a release that can be installed from the Marketplace. See [docs/benchmark.md](docs/benchmark.md).
+
+### Discoverability
+- GitHub Action metadata lives at the repository root (`action.yml`), so the Action can be published to the Marketplace. The previous path `integrations/github-action` still works.
+- `.pre-commit-hooks.yaml` lets repos add `id: testproctor` to the pre-commit framework.
+- Each rule has a page in `docs/rules/` with a bad example, a good example, and the fix. SARIF `helpUri` points at those pages.
+- README demo, `CONTRIBUTING.md`, and issue templates.
 
 ### Benchmark
 - `testproctor corpus` now reports precision, recall and false-positive rate per rule and per language.

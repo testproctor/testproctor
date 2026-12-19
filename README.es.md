@@ -99,9 +99,9 @@ GitHub Action (recomendado):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: testproctor/testproctor@main
+- uses: testproctor/testproctor@v0.3.0
   with:
-    version: "0.2.0"
+    version: "0.3.0"
     base: ${{ github.event.pull_request.base.sha }}
 ```
 
