@@ -44,6 +44,10 @@ def test_format_sarif():
     assert len(run["results"]) == 2
     assert run["results"][0]["ruleId"] == "TT006"
     assert run["results"][0]["level"] == "error"
+    rules = {rule["id"]: rule for rule in run["tool"]["driver"]["rules"]}
+    docs = "https://github.com/testproctor/testproctor/blob/main/docs/rules"
+    assert rules["TT006"]["helpUri"] == f"{docs}/TT006.md"
+    assert rules["TT007"]["helpUri"] == f"{docs}/TT007.md"
 
 
 def test_format_report_dispatch():

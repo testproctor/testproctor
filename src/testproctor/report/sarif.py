@@ -29,6 +29,7 @@ RULE_HELP: dict[str, str] = {
 ERROR_RULES = frozenset(
     {"TT000", "TT001", "TT002", "TT003", "TT005", "TT006", "TT009"}
 )
+RULE_DOCS = "https://github.com/testproctor/testproctor/blob/main/docs/rules"
 
 
 def format_sarif(result: CheckResult) -> str:
@@ -38,6 +39,7 @@ def format_sarif(result: CheckResult) -> str:
             "id": rule_id,
             "shortDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
             "fullDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
+            "helpUri": f"{RULE_DOCS}/{rule_id}.md",
             "defaultConfiguration": {
                 "level": "error" if rule_id in ERROR_RULES else "warning"
             },

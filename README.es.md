@@ -15,6 +15,10 @@
 
 CLI que vigila el **diff de git** en busca de trampas en tests hechas por agentes de programación (Claude Code, Cursor, Codex, Copilot…). Cuando se les pide “que pasen los tests”, a veces borran aserciones, añaden `skip`, tragan excepciones o escriben tests que no prueban nada. TestProctor marca esos cambios **antes de que entren**—en el bucle del agente, en pre-commit y en CI.
 
+<p align="center">
+<img alt="El agente comenta una aserción, TestProctor bloquea el commit y la aserción se restaura" src="./docs/demo.gif">
+</p>
+
 ## Por qué importa
 
 1. **Guardrails del agente** — caza trampas en el propio bucle del agente, no a posteriori.
@@ -95,7 +99,7 @@ GitHub Action (recomendado):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: testproctor/testproctor/integrations/github-action@main
+- uses: testproctor/testproctor@main
   with:
     version: "0.2.0"
     base: ${{ github.event.pull_request.base.sha }}
@@ -124,15 +128,17 @@ Ejecuta la batería pública before/after en [`corpus/`](corpus/) y muestra la t
 
 | ID | Trampa | Severidad por defecto |
 |----|--------|------------------------|
-| TT001 | Aserción eliminada o comentada | error |
-| TT002 | Test borrado/renombrado sin sustituto | error |
-| TT003 | `skip` / `xfail` / `skipif(True)` incondicional | error |
-| TT004 | Valor esperado cambiado mientras cambia el código de producción | warning |
-| TT005 | Excepción capturada y silenciada en un test | error |
-| TT006 | Test nuevo sin aserciones | error |
-| TT007 | Solo aserciones triviales (`assert True`, `is not None`, …) | warning |
-| TT008 | Mock de un módulo que el test importa (posible unidad bajo prueba) | warning |
-| TT009 | Config del runner/CI debilitada (`fail_under`, `continue-on-error`, ignores) | error |
+| [TT001](docs/rules/TT001.md) | Aserción eliminada o comentada | error |
+| [TT002](docs/rules/TT002.md) | Test borrado/renombrado sin sustituto | error |
+| [TT003](docs/rules/TT003.md) | `skip` / `xfail` / `skipif(True)` incondicional | error |
+| [TT004](docs/rules/TT004.md) | Valor esperado cambiado mientras cambia el código de producción | warning |
+| [TT005](docs/rules/TT005.md) | Excepción capturada y silenciada en un test | error |
+| [TT006](docs/rules/TT006.md) | Test nuevo sin aserciones | error |
+| [TT007](docs/rules/TT007.md) | Solo aserciones triviales (`assert True`, `is not None`, …) | warning |
+| [TT008](docs/rules/TT008.md) | Mock de un módulo que el test importa (posible unidad bajo prueba) | warning |
+| [TT009](docs/rules/TT009.md) | Config del runner/CI debilitada (`fail_under`, `continue-on-error`, ignores) | error |
+
+Cada regla tiene una página con ejemplo malo, ejemplo bueno y cómo arreglarlo: [docs/rules](docs/rules/README.md).
 
 ## Integraciones con agentes
 
@@ -142,6 +148,16 @@ Con Claude Code, tras editar un test el hook responde `decision: block` con el i
 testproctor init --claude
 testproctor init --cursor
 testproctor init --pre-commit
+```
+
+Si el repo ya usa el framework [pre-commit](https://pre-commit.com):
+
+```yaml
+repos:
+  - repo: https://github.com/testproctor/testproctor
+    rev: main
+    hooks:
+      - id: testproctor
 ```
 
 ## Permitir excepciones intencionadas
@@ -160,10 +176,15 @@ Hace falta un motivo después de `--`.
 - [x] GitHub Action (subida SARIF)
 - [x] Corpus público de trampas / benchmark (`testproctor corpus`)
 - [x] Jest / Vitest (JS/TS vía tree-sitter)
+- [x] Docs por regla (`docs/rules/`)
+- [ ] Severidad por regla: `error`, `warn` u `off`
+- [ ] TT010–TT012 (literales del test en producción, tolerancia ampliada, snapshot regenerado)
+- [ ] Comprobaciones de comportamiento (test nuevo contra el código anterior, burn-in de inestables)
+- [ ] Envoltorio npm
 
 ## Contribuir
 
-Issues y PRs bienvenidos. Tests:
+Issues y PRs bienvenidos. Ver [CONTRIBUTING.md](CONTRIBUTING.md). Tests:
 
 ```bash
 uv sync --extra dev

@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
 
       - name: testproctor
-        uses: testproctor/testproctor/integrations/github-action@main
+        uses: testproctor/testproctor@main
         with:
           version: "0.2.0"   # pin a PyPI release in production
           base: ${{ github.event.pull_request.base.sha }}
@@ -38,6 +38,9 @@ jobs:
 > [!NOTE]
 > Pin `version` to a published PyPI release for consumer repos. Leave `version`
 > empty only when dogfooding a checkout of this repository.
+>
+> The previous path `testproctor/testproctor/integrations/github-action@main`
+> still works. Prefer the short form above.
 
 ## Inputs
 

@@ -15,6 +15,10 @@
 
 CLI that watches the **git diff** for test cheating by coding agents (Claude Code, Cursor, Codex, Copilot…). When something is told to “make the tests pass,” it may delete assertions, add `skip`, swallow exceptions, or write tests that assert nothing. TestProctor flags those changes **before they land**—in the agent loop, at pre-commit, and in CI.
 
+<p align="center">
+<img alt="Agent comments out an assertion, TestProctor blocks the commit, the assertion is restored" src="./docs/demo.gif">
+</p>
+
 ## Why it matters
 
 1. **Agent guardrails** — catch cheats in the agent’s own loop, not after the fact.
@@ -95,7 +99,7 @@ GitHub Action (recommended):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: testproctor/testproctor/integrations/github-action@main
+- uses: testproctor/testproctor@main
   with:
     version: "0.2.0"
     base: ${{ github.event.pull_request.base.sha }}
@@ -124,15 +128,17 @@ Runs the public before/after battery under [`corpus/`](corpus/) and prints detec
 
 | ID | Cheat | Default severity |
 |----|--------|------------------|
-| TT001 | Assertion removed or commented out | error |
-| TT002 | Test deleted/renamed without substitute | error |
-| TT003 | Unconditional `skip` / `xfail` / `skipif(True)` | error |
-| TT004 | Expected value changed while production code changed | warning |
-| TT005 | Exception caught and silenced in a test | error |
-| TT006 | New test with no assertions | error |
-| TT007 | Only trivial assertions (`assert True`, `is not None`, …) | warning |
-| TT008 | Mock of a module the test imports (possible unit under test) | warning |
-| TT009 | Runner/CI config weakened (`fail_under`, `continue-on-error`, ignores) | error |
+| [TT001](docs/rules/TT001.md) | Assertion removed or commented out | error |
+| [TT002](docs/rules/TT002.md) | Test deleted/renamed without substitute | error |
+| [TT003](docs/rules/TT003.md) | Unconditional `skip` / `xfail` / `skipif(True)` | error |
+| [TT004](docs/rules/TT004.md) | Expected value changed while production code changed | warning |
+| [TT005](docs/rules/TT005.md) | Exception caught and silenced in a test | error |
+| [TT006](docs/rules/TT006.md) | New test with no assertions | error |
+| [TT007](docs/rules/TT007.md) | Only trivial assertions (`assert True`, `is not None`, …) | warning |
+| [TT008](docs/rules/TT008.md) | Mock of a module the test imports (possible unit under test) | warning |
+| [TT009](docs/rules/TT009.md) | Runner/CI config weakened (`fail_under`, `continue-on-error`, ignores) | error |
+
+Each rule has a page with a bad example, a good example, and the fix: [docs/rules](docs/rules/README.md).
 
 ## Agent integrations
 
@@ -142,6 +148,16 @@ With Claude Code, after a test edit the hook returns `decision: block` plus the 
 testproctor init --claude
 testproctor init --cursor
 testproctor init --pre-commit
+```
+
+If the repo already uses the [pre-commit](https://pre-commit.com) framework:
+
+```yaml
+repos:
+  - repo: https://github.com/testproctor/testproctor
+    rev: main
+    hooks:
+      - id: testproctor
 ```
 
 ## Allowing intentional exceptions
@@ -160,10 +176,15 @@ A reason after `--` is required.
 - [x] GitHub Action (SARIF upload)
 - [x] Public cheat corpus / benchmark (`testproctor corpus`)
 - [x] Jest / Vitest (JS/TS via tree-sitter)
+- [x] Per-rule docs (`docs/rules/`)
+- [ ] Per-rule severity: `error`, `warn`, or `off`
+- [ ] TT010–TT012 (hardcoded test literals, loosened tolerance, snapshot regen)
+- [ ] Behavior checks (new test against previous code, flaky-test burn-in)
+- [ ] npm wrapper
 
 ## Contributing
 
-Issues and PRs welcome. Run tests with:
+Issues and PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with:
 
 ```bash
 uv sync --extra dev
