@@ -19,6 +19,18 @@ testproctor init --cursor
 testproctor init --pre-commit
 ```
 
+`init --pre-commit` writes a git hook. If the repo already uses the
+[pre-commit](https://pre-commit.com) framework, add this to
+`.pre-commit-config.yaml` instead:
+
+```yaml
+repos:
+  - repo: https://github.com/testproctor/testproctor
+    rev: main
+    hooks:
+      - id: testproctor
+```
+
 ## Claude Code (native hook)
 
 `init --claude` writes `.claude/settings.json` with:

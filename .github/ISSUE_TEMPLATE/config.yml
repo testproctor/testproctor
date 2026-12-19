@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Rule docs
+    url: https://github.com/testproctor/testproctor/blob/main/docs/rules/README.md
+    about: What each TT0xx rule flags, with a bad example, a good example, and the fix.

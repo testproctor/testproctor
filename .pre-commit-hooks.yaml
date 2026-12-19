@@ -1,0 +1,9 @@
+- id: testproctor
+  name: testproctor
+  description: Catch coding-agent test cheats in the staged git diff.
+  entry: testproctor check --staged
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  stages: [pre-commit]

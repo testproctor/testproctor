@@ -46,7 +46,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run testproctor on this PR
-        uses: ./integrations/github-action
+        uses: ./
         with:
           # Install from this checkout so PRs dogfood the branch under test
           version: ""

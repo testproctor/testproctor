@@ -70,6 +70,8 @@ runs:
         python -m pip install --upgrade pip
         if [ -n "${INPUT_VERSION}" ]; then
           python -m pip install "testproctor==${INPUT_VERSION}"
+        elif [ -f "${GITHUB_ACTION_PATH}/pyproject.toml" ]; then
+          python -m pip install "${GITHUB_ACTION_PATH}"
         elif [ -f "${GITHUB_ACTION_PATH}/../../pyproject.toml" ]; then
           python -m pip install "${GITHUB_ACTION_PATH}/../.."
         else

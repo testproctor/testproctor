@@ -16,7 +16,7 @@ SARIF_SCHEMA = (
 )
 
 RULE_HELP = DESCRIPTIONS
-
+RULE_DOCS = "https://github.com/testproctor/testproctor/blob/main/docs/rules"
 
 
 def format_sarif(result: CheckResult) -> str:
@@ -27,6 +27,7 @@ def format_sarif(result: CheckResult) -> str:
             "shortDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
             "fullDescription": {"text": RULE_HELP.get(rule_id, rule_id)},
             "help": {"text": ACTIONS.get(rule_id, "")},
+            "helpUri": f"{RULE_DOCS}/{rule_id}.md",
             "defaultConfiguration": {
                 "level": DEFAULT_SEVERITY.get(rule_id, "warning")
             },

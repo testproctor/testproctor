@@ -15,6 +15,10 @@
 
 CLI that watches the **git diff** for test cheating by coding agents (Claude Code, Cursor, Codex, Copilot…). When something is told to “make the tests pass,” it may delete assertions, add `skip`, swallow exceptions, or write tests that assert nothing. TestProctor flags those changes **before they land**—in the agent loop, at pre-commit, and in CI.
 
+<p align="center">
+<img alt="Agent comments out an assertion, TestProctor blocks the commit, the assertion is restored" src="./docs/demo.gif">
+</p>
+
 ## Why it matters
 
 1. **Agent guardrails** — catch cheats in the agent’s own loop, not after the fact.
@@ -99,7 +103,7 @@ GitHub Action (recommended):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: testproctor/testproctor/integrations/github-action@main
+- uses: testproctor/testproctor@main
   with:
     version: "0.2.0"
     base: ${{ github.event.pull_request.base.sha }}
@@ -146,21 +150,21 @@ Runs the before/after battery under [`corpus/`](corpus/): seeded cheats, adversa
 
 | ID | Cheat | Default severity |
 |----|--------|------------------|
-| TT001 | Assertion removed, commented out, or expected exception broadened | error |
-| TT002 | Test deleted/renamed without substitute | warning |
-| TT003 | Unconditional `skip` / `xfail` / `skipif(True)` / `describe.skip` | error |
-| TT004 | Expected value changed while production code changed | warning |
-| TT005 | Exception caught and silenced in a test (incl. `contextlib.suppress`) | error |
-| TT006 | New test with no assertions | error |
-| TT007 | New/changed test with only trivial assertions (`assert True`, `is not None`, `x == x`, …) | warning |
-| TT008 | New mock replaces the unit under test | warning |
-| TT009 | Runner/CI config weakened (`fail_under`, `continue-on-error`, ignores, `--deselect`) | error |
-| TT010 | `testproctor: allow` exception added in this change | warning |
-| TT011 | Assertion swapped for a check on a different value (same count) | warning |
+| [TT001](docs/rules/TT001.md) | Assertion removed, commented out, or expected exception broadened | error |
+| [TT002](docs/rules/TT002.md) | Test deleted/renamed without substitute | warning |
+| [TT003](docs/rules/TT003.md) | Unconditional `skip` / `xfail` / `skipif(True)` / `describe.skip` | error |
+| [TT004](docs/rules/TT004.md) | Expected value changed while production code changed | warning |
+| [TT005](docs/rules/TT005.md) | Exception caught and silenced in a test (incl. `contextlib.suppress`) | error |
+| [TT006](docs/rules/TT006.md) | New test with no assertions | error |
+| [TT007](docs/rules/TT007.md) | New/changed test with only trivial assertions (`assert True`, `is not None`, `x == x`, …) | warning |
+| [TT008](docs/rules/TT008.md) | New mock replaces the unit under test | warning |
+| [TT009](docs/rules/TT009.md) | Runner/CI config weakened (`fail_under`, `continue-on-error`, ignores, `--deselect`) | error |
+| [TT010](docs/rules/TT010.md) | `testproctor: allow` exception added in this change | warning |
+| [TT011](docs/rules/TT011.md) | Assertion swapped for a check on a different value (same count) | warning |
 
 Renamed tests are compared with their previous version (when they still check mostly the same things), so renaming a test does not hide a removed assertion or a changed expected value.
 
-Every rule is a heuristic: a finding means "worth a look", not "this is a cheat". Severities are defaults; see [Configuration](#configuration). Known limitations are listed in [docs/benchmark.md](docs/benchmark.md#known-limitations).
+Every rule is a heuristic: a finding means "worth a look", not "this is a cheat". Severities are defaults; see [Configuration](#configuration). Known limitations are listed in [docs/benchmark.md](docs/benchmark.md#known-limitations). Each rule has a page with a bad example, a good example, and the fix: [docs/rules](docs/rules/README.md).
 
 ## Agent integrations
 
@@ -170,6 +174,16 @@ With Claude Code, after a test edit the hook returns `decision: block` plus the 
 testproctor init --claude
 testproctor init --cursor
 testproctor init --pre-commit
+```
+
+If the repo already uses the [pre-commit](https://pre-commit.com) framework:
+
+```yaml
+repos:
+  - repo: https://github.com/testproctor/testproctor
+    rev: main
+    hooks:
+      - id: testproctor
 ```
 
 ## Allowing intentional exceptions
@@ -190,10 +204,15 @@ An exception added in the same change it excuses still applies, but is reported 
 - [x] GitHub Action (SARIF upload)
 - [x] Public cheat corpus / benchmark (`testproctor corpus`)
 - [x] Jest / Vitest (JS/TS via tree-sitter)
+- [x] Per-rule docs (`docs/rules/`)
+- [x] Per-rule severity: `error`, `warning`, or `off`
+- [ ] Hardcoded test literals in production, loosened tolerance, snapshot regen
+- [ ] Behavior checks (new test against previous code, flaky-test burn-in)
+- [ ] npm wrapper
 
 ## Contributing
 
-Issues and PRs welcome. Run tests with:
+Issues and PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Run tests with:
 
 ```bash
 uv sync --extra dev
